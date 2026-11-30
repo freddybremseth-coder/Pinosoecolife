@@ -4,7 +4,22 @@ const nextConfig = {
     root: import.meta.dirname
   },
   async redirects() {
+    // The sitemap and all public canonical tags use the www hostname.
+    // Redirect public pages only; keep API, portal and preview hosts untouched.
+    const publicPaths = [
+      "/", "/eiendommer/:path*", "/tomter/:path*", "/omrader/:path*",
+      "/livet-i-innlandet/:path*", "/selvforsynt-liv/:path*", "/magasin/:path*",
+      "/kjopsprosessen", "/om-freddy", "/bolig-i-pinoso", "/nybygg-i-pinoso",
+      "/tomt-i-pinoso", "/bygge-hus-i-pinoso", "/bolig-i-alicante-innland",
+      "/villa-med-stor-tomt-i-spania", "/sitemap.xml", "/robots.txt",
+    ];
     return [
+      ...publicPaths.map((source) => ({
+        source,
+        has: [{ type: "host", value: "pinosoecolife\\.com" }],
+        destination: `https://www.pinosoecolife.com${source}`,
+        permanent: true,
+      })),
       // Legacy PHP homepage (both apex and www) is the same content as /.
       { source: "/index.php", destination: "/", permanent: true },
       { source: "/artikler", destination: "/magasin", permanent: true },
