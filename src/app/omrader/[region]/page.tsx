@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { PropertyCard } from "@/components/PropertyCard";
@@ -57,9 +58,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ region: RegionKey }> }) {
   const { region } = await params;
   const copy = regionCopy[region];
+  if (!regions.some((item) => item.key === region) || !copy) {
+    return { title: "Område ikke funnet", robots: { index: false, follow: false }, alternates: { canonical: null } };
+  }
   return {
-    title: copy?.title || "Område",
-    description: copy?.intro || "Utforsk innlandsområder, aktuelle boliger og steder å bo med Pinoso Eco Life.",
+    title: copy.title,
+    description: copy.intro,
     alternates: {
       canonical: `/omrader/${region}`,
     },
@@ -72,23 +76,7 @@ export default async function RegionPage({ params }: { params: Promise<{ region:
   const copy = regionCopy[region];
   const guideLinks = ecoLifeGuideLinks[region] || [];
 
-  if (!selected || !copy) {
-    return (
-      <main>
-        <SiteHeader />
-        <section className={styles.hero}>
-          <div className={styles.heroInner}>
-            <p className={styles.eyebrow}>Område</p>
-            <h1>Område ikke funnet</h1>
-            <div className={styles.heroActions}>
-              <Link className={styles.primaryAction} href="/omrader">Til områder</Link>
-            </div>
-          </div>
-        </section>
-        <Footer />
-      </main>
-    );
-  }
+  if (!selected || !copy) notFound();
 
   const [profiles, properties] = await Promise.all([getAreaProfiles(), getProperties(0)]);
   const regionProfiles = profiles.filter((profile) => areaMatchesRegion(profile, region));
