@@ -69,7 +69,7 @@ function candidate4326(outputFormat){
  u.searchParams.set("outputFormat",outputFormat);
  return u.toString();
 }
-const [capabilities,planning,catastro,epsgJson,epsgGeoJson]=await Promise.all([probeCapabilities(),probePlanning(),probeCatastro(),probePlanning(candidate4326("application/json")),probePlanning(candidate4326("application/geo+json"))]);
-const result={capabilities,planning,catastro,diagnosticCandidates:{epsg4326Json:epsgJson,epsg4326GeoJson:epsgGeoJson},checkedAt:new Date().toISOString(),activationAllowed:false};
+const [capabilities,planning,catastro,epsgJson,epsgGeoJson,epsgNamed,epsgNamedCapital]=await Promise.all([probeCapabilities(),probePlanning(),probeCatastro(),probePlanning(candidate4326("application/json")),probePlanning(candidate4326("application/geo+json")),probePlanning(candidate4326("geojson")),probePlanning(candidate4326("GeoJSON"))]);
+const result={capabilities,planning,catastro,diagnosticCandidates:{epsg4326Json:epsgJson,epsg4326GeoJson:epsgGeoJson,epsg4326NamedGeoJson:epsgNamed,epsg4326NamedCapitalGeoJson:epsgNamedCapital},checkedAt:new Date().toISOString(),activationAllowed:false};
 console.log(JSON.stringify(result,null,2));
 if(!planning.verified||!catastro.verified||!capabilities.capabilities)process.exitCode=1;
