@@ -4,6 +4,10 @@ on:
     paths:
       - 'scripts/check-public-planning-services.mjs'
       - 'scripts/check-public-planning-gml.py'
+      - 'scripts/check-public-parcel-overlap.py'
+      - 'scripts/planning_polygon_coverage.py'
+      - 'scripts/test_planning_polygon_coverage.py'
+      - 'scripts/requirements-planning-geometry.txt'
       - 'src/lib/planning/wfs-point.ts'
       - 'src/lib/planning/catastro-parcel.ts'
       - '.github/workflows/planning-service-diagnostics.yml'
@@ -13,7 +17,7 @@ permissions:
 jobs:
   public-contracts:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,3 +33,9 @@ jobs:
         run: node scripts/check-public-planning-services.mjs
       - name: Verify default GML and shared projected coordinate system
         run: python3 scripts/check-public-planning-gml.py
+      - name: Install isolated projected-geometry test dependencies
+        run: python3 -m pip install --only-binary=:all: -r scripts/requirements-planning-geometry.txt
+      - name: Validate geometry contracts with synthetic cases
+        run: python3 -m unittest discover -s scripts -p test_planning_polygon_coverage.py -v
+      - name: Compare one complete public parcel with live zoning polygons
+        run: python3 scripts/check-public-parcel-overlap.py
