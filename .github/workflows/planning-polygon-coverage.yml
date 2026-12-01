@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/planning_polygon_coverage.py'
+      - 'scripts/check-public-parcel-overlap.py'
+      - 'scripts/check-public-planning-gml.py'
       - 'scripts/test_planning_polygon_coverage.py'
       - 'scripts/requirements-planning-geometry.txt'
       - '.github/workflows/planning-polygon-coverage.yml'
@@ -21,3 +23,16 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --only-binary=:all: -r scripts/requirements-planning-geometry.txt
       - run: python -m unittest discover -s scripts -p test_planning_polygon_coverage.py -v
+  live-public-overlap:
+    needs: projected-geometry
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=:all: -r scripts/requirements-planning-geometry.txt
+      - run: python scripts/check-public-parcel-overlap.py
