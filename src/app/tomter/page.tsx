@@ -6,12 +6,12 @@ import { Footer } from "@/components/Footer";
 import { PlotsMap } from "@/components/PlotsMap";
 import { PlotPlanningInformation } from "@/components/PlotPlanningInformation";
 import { hasPlanningSource } from "@/lib/planning/plot-planning";
+import { identifyPlot } from "@/lib/planning/plot-identity";
 import { PlotEcoLifeStatus } from "@/components/PlotEcoLifeStatus";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLandPlots, type LandPlot } from "@/lib/realtyflow";
 import styles from "./plots.module.css";
 
-const CATASTRO_REF_PATTERN = /\b\d{5}[A-Z]\d{7}[A-Z0-9]{7}\b/i;
 
 type PlotWithCatastro = LandPlot & {
   cadastral_reference?: string;
@@ -73,33 +73,8 @@ function plotRef(plot: PlotWithCatastro) {
   return plot.plot_number || plot.plotNumber || plot.id || "Tomt";
 }
 
-function cleanCatastroRef(value?: string | number) {
-  const normalized = String(value || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
-  const directMatch = normalized.match(CATASTRO_REF_PATTERN);
-  if (directMatch) return directMatch[0];
-
-  const looseMatch = String(value || "").toUpperCase().match(CATASTRO_REF_PATTERN);
-  return looseMatch?.[0] || "";
-}
-
-function extractCatastroRefFromPlot(plot: PlotWithCatastro) {
-  return cleanCatastroRef(
-    [plot.notes, plot.location, plot.municipality, plotRef(plot), plot.registry_number, plot.finca_registral]
-      .filter(Boolean)
-      .join(" "),
-  );
-}
-
 function getCatastroRef(plot: PlotWithCatastro) {
-  return (
-    cleanCatastroRef(plot.cadastral_reference) ||
-    cleanCatastroRef(plot.cadastralReference) ||
-    cleanCatastroRef(plot.referencia_catastral) ||
-    cleanCatastroRef(plot.referenciaCatastral) ||
-    cleanCatastroRef(plot.catastro_ref) ||
-    cleanCatastroRef(plot.catastroRef) ||
-    extractCatastroRefFromPlot(plot)
-  );
+  return identifyPlot(plot).displayReference || "";
 }
 
 function getPolygonFromRef(ref: string) {
@@ -324,7 +299,7 @@ export default async function PlotsPage({
       (!maxPrice || (Number(plot.price || 0) > 0 && Number(plot.price) <= maxPrice))
     );
   });
-  const planningContextCount = filtered.filter(plot => hasPlanningSource(plot.municipality)).length;
+  const planningContextCount = filtered.filter(plot => hasPlanningSource(identifyPlot(plot).municipality??undefined)).length;
   const mapped = filtered.filter((plot) => plot.lat && plot.lng);
   const withCatastro = filtered.filter((plot) => getCatastroRef(plot) || getPolygon(plot) || getParcel(plot));
 
@@ -455,7 +430,8 @@ export default async function PlotsPage({
           )}
 
           {filtered.map((plot) => {
-            const catastroRef = getCatastroRef(plot);
+            const identity = identifyPlot(plot);
+            const catastroRef = identity.displayReference || "";
             const plotPolygon = getPolygon(plot);
             const plotParcel = getParcel(plot);
             const plotArea = getPlotArea(plot);
@@ -488,7 +464,7 @@ export default async function PlotsPage({
                   hasCatastro={Boolean(catastroRef || (plotPolygon && plotParcel))}
                 />
 
-                <PlotPlanningInformation municipality={plot.municipality} catastroRef={catastroRef} lat={plot.lat} lng={plot.lng}/>
+                <PlotPlanningInformation municipality={identity.municipality??undefined} municipalityBasis={identity.municipalityBasis} recordedMunicipality={identity.recordedMunicipality} catastroRef={catastroRef} lat={plot.lat} lng={plot.lng} plotId={plot.id} parcelReferences={identity.parcelReference?[identity.parcelReference]:[]} parcelNeedsReview={identity.needsParcelReview} lookupEnabled={process.env.PLANNING_WFS_ENABLED==="true"&&plot.website_published===true}/>
 
                 {plot.notes && <p className={styles.notes}>{plot.notes}</p>}
                 {(catastroRef || plot.lat || plot.lng) && (

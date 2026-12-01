@@ -7,6 +7,21 @@ on:
       - 'src/app/**/*.css'
       - 'src/components/**/*.tsx'
       - 'src/lib/seoLandingPages.ts'
+      - 'src/lib/planning/**'
+      - 'scripts/planning_polygon_coverage.py'
+      - 'scripts/parcel_overlay_report.py'
+      - 'scripts/api/**'
+      - 'scripts/test_overlay_service.py'
+      - 'scripts/requirements.txt'
+      - 'scripts/vercel.json'
+      - 'scripts/test_parcel_overlay_report.py'
+      - 'scripts/test_planning_polygon_coverage.py'
+      - 'scripts/requirements-planning-geometry.txt'
+      - 'scripts/check-public-parcel-overlap.py'
+      - 'scripts/check-public-planning-gml.py'
+      - 'src/app/api/planning/**'
+      - 'package.json'
+      - 'package-lock.json'
       - 'src/app/sitemap.ts'
       - 'src/app/robots.ts'
       - 'tests/seo-2027.test.mjs'
@@ -18,6 +33,21 @@ on:
       - 'src/app/**/*.css'
       - 'src/components/**/*.tsx'
       - 'src/lib/seoLandingPages.ts'
+      - 'src/lib/planning/**'
+      - 'scripts/planning_polygon_coverage.py'
+      - 'scripts/parcel_overlay_report.py'
+      - 'scripts/api/**'
+      - 'scripts/test_overlay_service.py'
+      - 'scripts/requirements.txt'
+      - 'scripts/vercel.json'
+      - 'scripts/test_parcel_overlay_report.py'
+      - 'scripts/test_planning_polygon_coverage.py'
+      - 'scripts/requirements-planning-geometry.txt'
+      - 'scripts/check-public-parcel-overlap.py'
+      - 'scripts/check-public-planning-gml.py'
+      - 'src/app/api/planning/**'
+      - 'package.json'
+      - 'package-lock.json'
       - 'src/app/sitemap.ts'
       - 'src/app/robots.ts'
       - 'tests/seo-2027.test.mjs'
@@ -26,7 +56,7 @@ on:
 jobs:
   seo-structure:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,5 +67,28 @@ jobs:
         run: node --test tests/seo-2027.test.mjs
       - name: Install locked dependencies
         run: npm ci
+      - name: Test planning source and geometry contracts
+        run: npm run test:planning
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Setup isolated geometry validation
+        run: |
+          python -m venv /tmp/planning-venv
+          /tmp/planning-venv/bin/python -m pip install --only-binary=:all: -r scripts/requirements-planning-geometry.txt
+      - name: Validate projected parcel overlap and area reconciliation
+        run: |
+          /tmp/planning-venv/bin/python -m unittest discover -s scripts -p test_planning_polygon_coverage.py -v
+          /tmp/planning-venv/bin/python -m unittest discover -s scripts -p test_parcel_overlay_report.py -v
+          /tmp/planning-venv/bin/python -m unittest discover -s scripts -p test_overlay_service.py -v
+      - name: Public whole-parcel diagnostic (not a release approval)
+        continue-on-error: true
+        run: /tmp/planning-venv/bin/python scripts/check-public-parcel-overlap.py
       - name: Verify Next.js integration types
         run: npx tsc --noEmit
+      - name: Verify full Next.js build with isolated inventory
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          PLANNING_WFS_ENABLED: "false"
+          REALTYFLOW_BASE_URL: "http://127.0.0.1:9"
+        run: npm run build
