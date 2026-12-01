@@ -1,5 +1,6 @@
 import { getPlotPlanningContext, PLANNING_DATASET, PLANNING_VIEWER, RULE_SNAPSHOT } from "@/lib/planning/plot-planning";
 import { resolveParcelReference, parcelGeometryQuery } from "@/lib/planning/catastro-parcel";
+import { SIGPAC_VIEWER, PATFOR_DATASET, ruralSigpacSearchFields } from "@/lib/planning/sigpac-search";
 import { PlotPlanningPoint } from "./PlotPlanningPoint";
 import type { BuildingRule } from "@/lib/planning/planning-rule-types";
 import styles from "./PlotPlanningInformation.module.css";
@@ -24,6 +25,7 @@ function RuleReference({rule}:{rule:BuildingRule}){
 export function PlotPlanningInformation({municipality,catastroRef,lat,lng,plotId,lookupEnabled=false,parcelReferences=[],parcelNeedsReview=false,municipalityBasis="unresolved",recordedMunicipality}:{municipality?:string;catastroRef?:string;lat?:number;lng?:number;plotId?:string;lookupEnabled?:boolean;parcelReferences?:readonly unknown[];parcelNeedsReview?:boolean;municipalityBasis?:"recorded_name"|"reference_prefix"|"conflict"|"unresolved";recordedMunicipality?:string}){
  const context=getPlotPlanningContext(municipality);
  const parcel=resolveParcelReference(parcelReferences);
+ const sigpac=parcelNeedsReview?null:ruralSigpacSearchFields(parcel.reference);
  const validPosition=typeof lat==="number"&&typeof lng==="number"&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&!(lat===0&&lng===0);
  return <details className={styles.panel}>
   <summary>Regulering og byggemuligheter <span>Tomtesone ikke bekreftet</span></summary>
@@ -38,6 +40,12 @@ export function PlotPlanningInformation({municipality,catastroRef,lat,lng,plotId
    <p className={styles.note}>{municipalityBasis==="reference_prefix"?"Kommunekandidat fra landlig Catastro-referanse; identitet må bekreftes.":municipalityBasis==="conflict"?"Motstridende referanser eller kommunedata – kildeprofil er ikke valgt.":municipalityBasis==="recorded_name"?"Eksakt registrert kommunenavn; tomtens sone er fortsatt uavklart.":"Kommunen er ikke identifisert."}{recordedMunicipality&&" Opprinnelig felt: "+recordedMunicipality}</p>{parcelNeedsReview&&<p className={styles.note}>Parsellomfang må avklares (manglende/ulike referanser, eller mulig del av/flere parseller). Ingen samlet tomtegeometri er fastslått.</p>}
    <div className={styles.links}><a href={PLANNING_VIEWER} target="_blank" rel="noopener noreferrer">Åpne regionalt reguleringskart (Valencia)</a><a href={PLANNING_DATASET} target="_blank" rel="noopener noreferrer">Offisielt datasett</a></div>
    <p className={styles.note}>Bruk referansen og kartposisjonen til å lokalisere tomten. Kartet gjelder Comunitat Valenciana, ikke Murcia, og har informativ status. Catastro viser registrerte eiendomsgrenser, ikke byggerett.</p>
+   <div className={styles.reference}>
+    <h3>Registrert landbruksbruk og skogsareal</h3>
+    <div className={styles.links}><a href={SIGPAC_VIEWER} target="_blank" rel="noopener noreferrer">Åpne SIGPAC</a><a href={PATFOR_DATASET} target="_blank" rel="noopener noreferrer">PATFOR · Valencia</a></div>
+    {sigpac&&<dl className={styles.facts}><div><dt>Provincia / Municipio</dt><dd>{sigpac.province} / {sigpac.municipality}</dd></div><div><dt>Polígono / Parcela</dt><dd>{sigpac.polygon} / {sigpac.parcel}</dd></div></dl>}
+    <p className={styles.note}>{sigpac?"Bruk søkefeltene i SIGPAC, og kontroller agregado, zona og alle recintos.":"Søk etter eiendommen i SIGPAC og bekreft riktig parsell."} Registrert landbruksbruk og informativt skogkart er separate fra kommunal regulering; ingen arealbruk eller byggerett er utledet her.</p>
+   </div>}
    {lookupEnabled&&<div className={styles.reference}>
     <h3>Parsellgrense fra Catastro (pilot)</h3>
     {parcel.status==="single"&&parcel.reference?<><p>Registrert parsellreferanse: {parcel.reference}</p><a href={parcelGeometryQuery(parcel.reference)} target="_blank" rel="noopener noreferrer">Hent GML-grense fra Catastro</a><p className={styles.note}>Eksternt dokumentoppslag. Filens faktiske referanse, geometri, areal og forhold til den annonserte tomten må verifiseres før kartanalyse. Ingen automatisk arealoverføring.</p></>:<p className={styles.note}>{parcel.status==="conflict"?"Ulike parsellreferanser i tomteregisteret – må avklares.":parcel.status==="invalid"?"Referanseformat må kontrolleres.":"En entydig parsellreferanse for oppslaget mangler eller omfanget må gjennomgås."}</p>}
