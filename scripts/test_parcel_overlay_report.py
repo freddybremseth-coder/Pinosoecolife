@@ -1,6 +1,6 @@
 import unittest
 import xml.etree.ElementTree as ET
-from parcel_overlay_report import analyze_reference, CAT, ICV
+from parcel_overlay_report import analyze_reference, CAT, ICV, gml
 REF="03019A00700042"
 INE="03019"
 def collection(items,count=None):
@@ -47,4 +47,34 @@ class Runner(unittest.TestCase):
         r=self.execute(None,None,ref="https://invalid")
         self.assertEqual(r["stage"],"invalid_reference")
         self.assertEqual(self.calls,[])
+class FetchRetry(unittest.TestCase):
+    def test_one_retry_for_transient_error(self):
+        calls=[]
+        root=collection([cat()])
+        def attempt(*args):
+            calls.append(args)
+            return ({"http":503},None) if len(calls)==1 else ({"http":200},root)
+        meta,result=gml.fetch(CAT,{},attempt=attempt,pause=lambda _:None)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(meta["attempts"],2)
+        self.assertIs(result,root)
+    def test_no_retry_for_protocol_or_parse_failure(self):
+        for error in [{"http":400},{"http":429},{"status":"service_exception"},{"status":"parse_failure"}]:
+            calls=[]
+            def attempt(*args):
+                calls.append(args)
+                return error,None
+            meta,result=gml.fetch(CAT,{},attempt=attempt,pause=lambda _:None)
+            self.assertEqual(len(calls),1)
+            self.assertEqual(meta["attempts"],1)
+            self.assertIsNone(result)
+    def test_retry_limit(self):
+        calls=[]
+        def attempt(*args):
+            calls.append(args)
+            return {"status":"transport_failure"},None
+        meta,result=gml.fetch(CAT,{},attempt=attempt,pause=lambda _:None)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(meta["attempts"],2)
+        self.assertIsNone(result)
 if __name__=="__main__":unittest.main()
