@@ -34,6 +34,11 @@ export function PlotPlanningInformation({municipality,catastroRef,lat,lng}:{muni
    </dl>
    <div className={styles.links}><a href={PLANNING_VIEWER} target="_blank" rel="noopener noreferrer">Åpne regionalt reguleringskart (Valencia)</a><a href={PLANNING_DATASET} target="_blank" rel="noopener noreferrer">Offisielt datasett</a></div>
    <p className={styles.note}>Bruk referansen og kartposisjonen til å lokalisere tomten. Kartet gjelder Comunitat Valenciana, ikke Murcia, og har informativ status. Catastro viser registrerte eiendomsgrenser, ikke byggerett.</p>
+   <div className={styles.reference}>
+    <h3>Landbruksbruk og skogkart</h3>
+    <div className={styles.links}><a href="https://sigpac.mapa.gob.es/fega/visor/" target="_blank" rel="noopener noreferrer">Åpne SIGPAC</a><a href="https://dadesobertes.gva.es/dataset/patfor-terreno-forestal" target="_blank" rel="noopener noreferrer">PATFOR · Valencia</a></div>
+    <p className={styles.note}>Kontroller riktig parsell og alle recintos i SIGPAC. PATFOR gjelder Comunitat Valenciana og har informativ status. Registrert landbruksbruk og skogkart må vurderes separat fra kommunal regulering, vannrett og byggerett. Ingen automatisk klassifisering.</p>
+   </div>
    {context.references.length>0?<><h3>Kommunale kildeverdier – soner må avklares</h3><ul className={styles.references}>{context.references.map(r=><RuleReference key={r.id} rule={r}/>)}</ul></>:<p>Ingen ordinære kommunale kildeprofiler registrert for denne kommunen. Vi beregner ikke byggekapasitet fra en antatt standardprosent.</p>}
    {context.proposals.length>0&&<><h3>Planforslag / ikke verifisert vedtak</h3><p className={styles.note}>Disse dokumentene kan ikke brukes som gjeldende byggekvoter.</p><ul className={styles.references}>{context.proposals.map(r=><li key={r.id} className={styles.reference}><strong>{r.zone}</strong><p>Vedtaksstatus og faktisk anvendelse må avklares.</p><a href={r.source} target="_blank" rel="noopener noreferrer">Se planmateriale · {r.article}</a></li>)}</ul></>}
    <p className={styles.note}>Kilderegister: {RULE_SNAPSHOT}. Senere planendringer og tomtens faktiske sone må kontrolleres av kommunen / fagperson. Ingen byggbarhet er bekreftet.</p>
