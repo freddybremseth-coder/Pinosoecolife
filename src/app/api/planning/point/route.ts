@@ -4,7 +4,6 @@ import { canonicalMunicipality } from "@/lib/planning/plot-planning";
 import { parsePlanningPoint, planningQuery, validPlanningPoint } from "@/lib/planning/wfs-point";
 export const runtime="nodejs";
 export const maxDuration=15;
-export const dynamic="force-dynamic";
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"no-store"}});
 const cap=2_000_000;
 async function boundedJSON(response:Response){
@@ -40,7 +39,7 @@ export async function GET(request:Request){
   const plot=matches[0];
   const inactive=/\b(sold|solgt|vendido|vendida|reserved|reservado|reservada|reservert|kjøpt|on hold|on_hold)\b/i;
   if(inactive.test([plot.plot_number,plot.plotNumber,plot.notes,plot.location].filter(Boolean).join(" ")))return reply({status:"not_found"},404);
-  if(typeof plot.lat!=="number"||typeof plot.lng!=="number"||!plot.municipality?.trim())return reply({status:"missing_identity"},422);
+  if(typeof plot.lat!=="number"||typeof plot.lng!=="number"||typeof plot.municipality!=="string"||!plot.municipality.trim())return reply({status:"missing_identity"},422);
   const point={lat:plot.lat,lng:plot.lng};
   if(!validPlanningPoint(point))return reply({status:"outside_query_bounds"},422);
   const response=await fetch(planningQuery(point),{headers:{Accept:"application/json, application/geo+json"},redirect:"error",signal:AbortSignal.timeout(7000),next:{revalidate:86400}});
