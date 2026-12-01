@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "functions": {
+    "api/overlay.py": {
+      "maxDuration": 90,
+      "excludeFiles": "{test_*.py,check-public-parcel-overlap.py,*.mjs}"
+    }
+  }
+}
