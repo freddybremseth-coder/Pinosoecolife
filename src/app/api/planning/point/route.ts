@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getLandPlots } from "@/lib/realtyflow";
+import { identifyPlot } from "@/lib/planning/plot-identity";
 import { canonicalMunicipality } from "@/lib/planning/plot-planning";
 import { parsePlanningPoint, planningQuery, validPlanningPoint } from "@/lib/planning/wfs-point";
 export const runtime="nodejs";
@@ -39,13 +40,14 @@ export async function GET(request:Request){
   const plot=matches[0];
   const inactive=/\b(sold|solgt|vendido|vendida|reserved|reservado|reservada|reservert|kjøpt|on hold|on_hold)\b/i;
   if(inactive.test([plot.plot_number,plot.plotNumber,plot.notes,plot.location].filter(Boolean).join(" ")))return reply({status:"not_found"},404);
-  if(typeof plot.lat!=="number"||typeof plot.lng!=="number"||typeof plot.municipality!=="string"||!plot.municipality.trim())return reply({status:"missing_identity"},422);
+  const identity=identifyPlot(plot);
+  if(typeof plot.lat!=="number"||typeof plot.lng!=="number"||!identity.municipality)return reply({status:"missing_identity"},422);
   const point={lat:plot.lat,lng:plot.lng};
   if(!validPlanningPoint(point))return reply({status:"outside_query_bounds"},422);
   const response=await fetch(planningQuery(point),{headers:{Accept:"application/json, application/geo+json"},redirect:"error",signal:AbortSignal.timeout(7000),next:{revalidate:86400}});
   if(!response.ok||!/(application\/(?:geo\+)?json)/i.test(response.headers.get("content-type")||""))return reply({status:"upstream_unavailable"},502);
   const result=parsePlanningPoint(await boundedJSON(response),point);
-  if(result.observation&&canonicalMunicipality(result.observation.municipality)!==canonicalMunicipality(plot.municipality))return reply({status:"municipality_mismatch",coverage:"point_only",buildabilityEstablished:false},422);
+  if(result.observation&&canonicalMunicipality(result.observation.municipality)!==canonicalMunicipality(identity.municipality))return reply({status:"municipality_mismatch",coverage:"point_only",buildabilityEstablished:false},422);
   return reply({...result,plotId:id,point,observedAt:new Date().toISOString(),source:"Institut Cartogràfic Valencià",sourceDataset:"https://dadesobertes.gva.es/es/dataset/planeamiento-urbanistico-de-la-comunitat-valenciana-zonificacion-urbanistica"});
  } catch {
   return reply({status:"upstream_unavailable"},502);
