@@ -6,6 +6,7 @@ import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
 import math
+import time
 from datetime import datetime, timezone
 
 GML = "{http://www.opengis.net/gml/3.2}"
@@ -23,7 +24,7 @@ opener = urllib.request.build_opener(NoRedirect())
 def local(tag):
     return tag.rsplit("}", 1)[-1]
 
-def fetch(base, params):
+def fetch_once(base, params):
     try:
         req = urllib.request.Request(base + "?" + urllib.parse.urlencode(params), headers={"Accept":"application/xml,text/xml,application/gml+xml"})
         with opener.open(req, timeout=15) as r:
@@ -37,8 +38,21 @@ def fetch(base, params):
         return meta,root
     except urllib.error.HTTPError as e:
         return {"status":"http_error","http":e.code},None
-    except (OSError,ValueError,ET.ParseError):
-        return {"status":"transport_or_parse_failure"},None
+    except OSError:
+        return {"status":"transport_failure"},None
+    except (ValueError,ET.ParseError):
+        return {"status":"parse_failure"},None
+
+def fetch(base, params, *, attempt=fetch_once, pause=time.sleep):
+    # At most one retry for temporary upstream errors. Never retry a malformed
+    # response, unsupported query, identity mismatch, rate limit or XML exception.
+    meta,root=attempt(base,params)
+    transient=root is None and (meta.get("status")=="transport_failure" or meta.get("http") in (502,503,504))
+    if not transient:
+        return meta|{"attempts":1},root
+    pause(1)
+    meta,root=attempt(base,params)
+    return meta|{"attempts":2},root
 
 def crs_ok(s):
     return s in (CRS,"EPSG:25830","EPSG::25830","http://www.opengis.net/def/crs/EPSG/0/25830")
