@@ -488,7 +488,7 @@ export default async function PlotsPage({
                   hasCatastro={Boolean(catastroRef || (plotPolygon && plotParcel))}
                 />
 
-                <PlotPlanningInformation municipality={plot.municipality} catastroRef={catastroRef} lat={plot.lat} lng={plot.lng} plotId={plot.id} lookupEnabled={process.env.PLANNING_WFS_ENABLED==="true"&&plot.website_published===true}/>
+                <PlotPlanningInformation municipality={plot.municipality} catastroRef={catastroRef} lat={plot.lat} lng={plot.lng} plotId={plot.id} parcelReferences={[plot.cadastral_reference,plot.cadastralReference,plot.referencia_catastral,plot.referenciaCatastral,plot.catastro_ref,plot.catastroRef]} lookupEnabled={process.env.PLANNING_WFS_ENABLED==="true"&&plot.website_published===true}/>
 
                 {plot.notes && <p className={styles.notes}>{plot.notes}</p>}
                 {(catastroRef || plot.lat || plot.lng) && (
