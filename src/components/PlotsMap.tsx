@@ -122,7 +122,8 @@ function plotKey(plot: PlotWithCatastro) {
 }
 
 function escapeHtml(value: unknown) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch] || ch));
+  const entities: Record<string, string> = { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" };
+  return String(value ?? "").replace(/[&<>"']/g, ch => entities[ch] || ch);
 }
 function popupHtml(plot: PlotWithCatastro) {
   const ref = getCatastroRef(plot);
