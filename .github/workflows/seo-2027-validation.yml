@@ -8,6 +8,11 @@ on:
       - 'src/components/**/*.tsx'
       - 'src/lib/seoLandingPages.ts'
       - 'src/lib/planning/**'
+      - 'scripts/planning_polygon_coverage.py'
+      - 'scripts/test_planning_polygon_coverage.py'
+      - 'scripts/requirements-planning-geometry.txt'
+      - 'scripts/check-public-parcel-overlap.py'
+      - 'scripts/check-public-planning-gml.py'
       - 'src/app/api/planning/**'
       - 'package.json'
       - 'package-lock.json'
@@ -23,6 +28,11 @@ on:
       - 'src/components/**/*.tsx'
       - 'src/lib/seoLandingPages.ts'
       - 'src/lib/planning/**'
+      - 'scripts/planning_polygon_coverage.py'
+      - 'scripts/test_planning_polygon_coverage.py'
+      - 'scripts/requirements-planning-geometry.txt'
+      - 'scripts/check-public-parcel-overlap.py'
+      - 'scripts/check-public-planning-gml.py'
       - 'src/app/api/planning/**'
       - 'package.json'
       - 'package-lock.json'
@@ -47,6 +57,13 @@ jobs:
         run: npm ci
       - name: Test planning source and geometry contracts
         run: npm run test:planning
+      - name: Setup isolated geometry validation
+        run: python3 -m pip install --only-binary=:all: -r scripts/requirements-planning-geometry.txt
+      - name: Validate projected parcel overlap and area reconciliation
+        run: python3 -m unittest discover -s scripts -p test_planning_polygon_coverage.py -v
+      - name: Public whole-parcel diagnostic (not a release approval)
+        continue-on-error: true
+        run: python3 scripts/check-public-parcel-overlap.py
       - name: Verify Next.js integration types
         run: npx tsc --noEmit
       - name: Verify full Next.js build with isolated inventory
