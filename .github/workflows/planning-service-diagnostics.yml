@@ -1,0 +1,27 @@
+name: Planning public service diagnostics
+on:
+  pull_request:
+    paths:
+      - 'scripts/check-public-planning-services.mjs'
+      - 'src/lib/planning/wfs-point.ts'
+      - 'src/lib/planning/catastro-parcel.ts'
+      - '.github/workflows/planning-service-diagnostics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:planning
+      - name: Probe public ICV and Catastro services without credentials
+        run: node scripts/check-public-planning-services.mjs
