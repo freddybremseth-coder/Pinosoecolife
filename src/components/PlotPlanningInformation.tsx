@@ -44,7 +44,7 @@ export function PlotPlanningInformation({municipality,catastroRef,lat,lng,plotId
     <h3>Registrert landbruksbruk og skogsareal</h3>
     <div className={styles.links}><a href={SIGPAC_VIEWER} target="_blank" rel="noopener noreferrer">Åpne SIGPAC</a><a href={PATFOR_DATASET} target="_blank" rel="noopener noreferrer">PATFOR · Valencia</a></div>
     {sigpac&&<dl className={styles.facts}><div><dt>Provincia / Municipio</dt><dd>{sigpac.province} / {sigpac.municipality}</dd></div><div><dt>Polígono / Parcela</dt><dd>{sigpac.polygon} / {sigpac.parcel}</dd></div></dl>}
-    <p className={styles.note}>{sigpac?"Bruk søkefeltene i SIGPAC, og kontroller agregado, zona og alle recintos.":"Søk etter eiendommen i SIGPAC og bekreft riktig parsell."} Registrert landbruksbruk og informativt skogkart er separate fra kommunal regulering; ingen arealbruk eller byggerett er utledet her.</p>
+    <p className={styles.note}>{sigpac?"Bruk søkefeltene i SIGPAC, og kontroller agregado, zona og alle recintos.":"Søk etter eiendommen i SIGPAC og bekreft riktig parsell."} PATFOR gjelder Comunitat Valenciana og har informativ status. Registrert landbruksbruk og skogkart må vurderes separat fra kommunal regulering, vannrett og byggerett. Ingen automatisk klassifisering.</p>
    </div>
    {lookupEnabled&&<div className={styles.reference}>
     <h3>Parsellgrense fra Catastro (pilot)</h3>
