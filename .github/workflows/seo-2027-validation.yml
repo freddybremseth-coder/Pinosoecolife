@@ -10,6 +10,10 @@ on:
       - 'src/lib/planning/**'
       - 'scripts/planning_polygon_coverage.py'
       - 'scripts/parcel_overlay_report.py'
+      - 'scripts/api/**'
+      - 'scripts/test_overlay_service.py'
+      - 'scripts/requirements.txt'
+      - 'scripts/vercel.json'
       - 'scripts/test_parcel_overlay_report.py'
       - 'scripts/test_planning_polygon_coverage.py'
       - 'scripts/requirements-planning-geometry.txt'
@@ -32,6 +36,10 @@ on:
       - 'src/lib/planning/**'
       - 'scripts/planning_polygon_coverage.py'
       - 'scripts/parcel_overlay_report.py'
+      - 'scripts/api/**'
+      - 'scripts/test_overlay_service.py'
+      - 'scripts/requirements.txt'
+      - 'scripts/vercel.json'
       - 'scripts/test_parcel_overlay_report.py'
       - 'scripts/test_planning_polygon_coverage.py'
       - 'scripts/requirements-planning-geometry.txt'
@@ -72,6 +80,7 @@ jobs:
         run: |
           /tmp/planning-venv/bin/python -m unittest discover -s scripts -p test_planning_polygon_coverage.py -v
           /tmp/planning-venv/bin/python -m unittest discover -s scripts -p test_parcel_overlay_report.py -v
+          /tmp/planning-venv/bin/python -m unittest discover -s scripts -p test_overlay_service.py -v
       - name: Public whole-parcel diagnostic (not a release approval)
         continue-on-error: true
         run: /tmp/planning-venv/bin/python scripts/check-public-parcel-overlap.py
