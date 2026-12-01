@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "test:planning": "tsc --target es2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --strict --outDir .planning-tests src/lib/planning/plot-planning.test.ts && node --test .planning-tests/plot-planning.test.js",
+    "test:planning": "tsc --target es2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --strict --outDir .planning-tests src/lib/planning/*.test.ts && node --test .planning-tests/*.test.js",
     "prebuild": "npm run test:planning",
     "build": "next build",
     "start": "next start",
