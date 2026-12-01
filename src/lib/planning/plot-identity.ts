@@ -1,4 +1,3 @@
-import type { LandPlot } from "../realtyflow";
 import { canonicalMunicipality } from "./plot-planning";
 import { resolveParcelReference } from "./catastro-parcel";
 
@@ -12,7 +11,8 @@ export function cleanReference(value:unknown){
  const ref=value.trim().toUpperCase().replace(/\s+/g,"");
  return rural.test(ref)||urban.test(ref)?ref:null;
 }
-export function identifyPlot(plot:LandPlot){
+type PlotIdentityInput={municipality?:string;notes?:string;plot_number?:string;plotNumber?:string;cadastral_reference?:unknown;cadastralReference?:unknown;referencia_catastral?:unknown;referenciaCatastral?:unknown;catastro_ref?:unknown;catastroRef?:unknown};
+export function identifyPlot(plot:PlotIdentityInput){
  const fields=[plot.cadastral_reference,plot.cadastralReference,plot.referencia_catastral,plot.referenciaCatastral,plot.catastro_ref,plot.catastroRef];
  const explicit=fields.map(cleanReference).filter((v):v is string=>v!==null);
  const invalidExplicit=fields.some(v=>v!=null&&String(v).trim()!==""&&!cleanReference(v));
@@ -33,5 +33,5 @@ export function identifyPlot(plot:LandPlot){
  const municipality=conflict?null:exact||refName;
  const combined=[plot.plot_number,plot.plotNumber,text].filter(Boolean).join(" ");
  const partialOrMultiple=/\b(?:dos|tres|varias|multiple|flere|2|3)\s+(?:parcelas?|parseller|plots?)\b|\bporci[oó]n\b|\bsegregaci[oó]n\b|\bdel\s+de\s+la\s+parcela\b/i.test(combined);
- return {recordedMunicipality:recorded,municipality,municipalityBasis:conflict?"conflict" as const:exact?"recorded_name" as const:refName?"reference_prefix" as const:"unresolved" as const,referenceSource:explicit.length?"structured" as const:labelled.length?"labelled_note" as const:"missing" as const,references,displayReference:invalidExplicit?null:displayReference,parcelReference:!conflict&&!partialOrMultiple&&parcel.status==="single"?prefix:null,needsParcelReview:conflict||partialOrMultiple||parcel.status!=="single",buildabilityEstablished:false as const};
+ return {recordedMunicipality:recorded,municipality,municipalityBasis:conflict?"conflict" as const:exact?"recorded_name" as const:refName?"reference_prefix" as const:"unresolved" as const,referenceSource:explicit.length?"structured" as const:labelled.length?"labelled_note" as const:"missing" as const,references,displayReference:conflict?null:displayReference,parcelReference:!conflict&&!partialOrMultiple&&parcel.status==="single"?prefix:null,needsParcelReview:conflict||partialOrMultiple||parcel.status!=="single",buildabilityEstablished:false as const};
 }
