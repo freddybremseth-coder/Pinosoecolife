@@ -114,10 +114,10 @@ def probe_planning():
         rows=members(root); hits=[]
         for f in rows:
             if any(contains(poly,POINT) for poly in polygons(f)):hits.append(fields(f))
-        keys=["MUNICIPIO","CPM","EXPEDIENTE","CLAS_SUELO","ZON_SUELO"]
+        keys=["NOMS_MUN","COD_INE_MUN","EXPEDIENTE","CLAS_SUELO","ZON_SUELO"]
         complete=len(hits)==1 and all(hits[0].get(k) for k in keys)
-        municipal_match=complete and hits[0]["CPM"]=="46250"
-        return meta|{"verified":bool(municipal_match),"featureCount":len(rows),"pointHits":len(hits),"requiredAttributesPresent":bool(complete),"publicMunicipalityMatches":bool(municipal_match),"geometryFormat":"GML","crs":"EPSG:25830","attributeNames":sorted(hits[0].keys()) if len(hits)==1 else []}
+        municipal_match=complete and hits[0]["COD_INE_MUN"]=="46250"
+        return meta|{"verified":bool(municipal_match),"featureCount":len(rows),"pointHits":len(hits),"requiredAttributesPresent":bool(complete),"publicMunicipalityMatches":bool(municipal_match),"publicMunicipalityCode":hits[0].get("COD_INE_MUN") if len(hits)==1 and re.fullmatch(r"\d{5}",hits[0].get("COD_INE_MUN","")) else None,"classCode":hits[0].get("CLAS_SUELO") if len(hits)==1 and re.fullmatch(r"[A-Z-]{1,12}",hits[0].get("CLAS_SUELO","")) else None,"zoneCode":hits[0].get("ZON_SUELO") if len(hits)==1 and re.fullmatch(r"[A-Z-]{1,20}",hits[0].get("ZON_SUELO","")) else None,"geometryFormat":"GML","crs":"EPSG:25830","attributeNames":sorted(hits[0].keys()) if len(hits)==1 else []}
     except (ValueError,TypeError,OverflowError) as e:
         return meta|{"verified":False,"status":"geometry_or_schema_unverified","root":local(root.tag),"memberCount":len(root.findall(WFS+"member")),"reason":str(e) if str(e) in ("unverified_crs","missing_exterior","unsupported_ring","unsupported_coordinates","unverified_ring_crs","unsupported_dimension","invalid_coordinates","unclosed_or_degenerate","unexpected_coordinate_range","no_supported_polygon","unexpected_collection","invalid_member","truncated","feature_limit") else "invalid_data"}
 
