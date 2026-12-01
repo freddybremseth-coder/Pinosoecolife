@@ -45,7 +45,7 @@ export function PlotPlanningInformation({municipality,catastroRef,lat,lng,plotId
     <div className={styles.links}><a href={SIGPAC_VIEWER} target="_blank" rel="noopener noreferrer">Åpne SIGPAC</a><a href={PATFOR_DATASET} target="_blank" rel="noopener noreferrer">PATFOR · Valencia</a></div>
     {sigpac&&<dl className={styles.facts}><div><dt>Provincia / Municipio</dt><dd>{sigpac.province} / {sigpac.municipality}</dd></div><div><dt>Polígono / Parcela</dt><dd>{sigpac.polygon} / {sigpac.parcel}</dd></div></dl>}
     <p className={styles.note}>{sigpac?"Bruk søkefeltene i SIGPAC, og kontroller agregado, zona og alle recintos.":"Søk etter eiendommen i SIGPAC og bekreft riktig parsell."} Registrert landbruksbruk og informativt skogkart er separate fra kommunal regulering; ingen arealbruk eller byggerett er utledet her.</p>
-   </div>}
+   </div>
    {lookupEnabled&&<div className={styles.reference}>
     <h3>Parsellgrense fra Catastro (pilot)</h3>
     {parcel.status==="single"&&parcel.reference?<><p>Registrert parsellreferanse: {parcel.reference}</p><a href={parcelGeometryQuery(parcel.reference)} target="_blank" rel="noopener noreferrer">Hent GML-grense fra Catastro</a><p className={styles.note}>Eksternt dokumentoppslag. Filens faktiske referanse, geometri, areal og forhold til den annonserte tomten må verifiseres før kartanalyse. Ingen automatisk arealoverføring.</p></>:<p className={styles.note}>{parcel.status==="conflict"?"Ulike parsellreferanser i tomteregisteret – må avklares.":parcel.status==="invalid"?"Referanseformat må kontrolleres.":"En entydig parsellreferanse for oppslaget mangler eller omfanget må gjennomgås."}</p>}
