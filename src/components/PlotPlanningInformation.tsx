@@ -1,4 +1,5 @@
 import { getPlotPlanningContext, PLANNING_DATASET, PLANNING_VIEWER, RULE_SNAPSHOT } from "@/lib/planning/plot-planning";
+import { resolveParcelReference, parcelGeometryQuery } from "@/lib/planning/catastro-parcel";
 import { PlotPlanningPoint } from "./PlotPlanningPoint";
 import type { BuildingRule } from "@/lib/planning/planning-rule-types";
 import styles from "./PlotPlanningInformation.module.css";
@@ -20,8 +21,9 @@ function RuleReference({rule}:{rule:BuildingRule}){
   <a href={rule.source} target="_blank" rel="noopener noreferrer">Se plandokument · {rule.article}</a>
  </li>;
 }
-export function PlotPlanningInformation({municipality,catastroRef,lat,lng,plotId,lookupEnabled=false}:{municipality?:string;catastroRef?:string;lat?:number;lng?:number;plotId?:string;lookupEnabled?:boolean}){
+export function PlotPlanningInformation({municipality,catastroRef,lat,lng,plotId,lookupEnabled=false,parcelReferences=[]}:{municipality?:string;catastroRef?:string;lat?:number;lng?:number;plotId?:string;lookupEnabled?:boolean;parcelReferences?:readonly unknown[]}){
  const context=getPlotPlanningContext(municipality);
+ const parcel=resolveParcelReference(parcelReferences);
  const validPosition=typeof lat==="number"&&typeof lng==="number"&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&!(lat===0&&lng===0);
  return <details className={styles.panel}>
   <summary>Regulering og byggemuligheter <span>Tomtesone ikke bekreftet</span></summary>
@@ -35,6 +37,10 @@ export function PlotPlanningInformation({municipality,catastroRef,lat,lng,plotId
    </dl>
    <div className={styles.links}><a href={PLANNING_VIEWER} target="_blank" rel="noopener noreferrer">Åpne regionalt reguleringskart (Valencia)</a><a href={PLANNING_DATASET} target="_blank" rel="noopener noreferrer">Offisielt datasett</a></div>
    <p className={styles.note}>Bruk referansen og kartposisjonen til å lokalisere tomten. Kartet gjelder Comunitat Valenciana, ikke Murcia, og har informativ status. Catastro viser registrerte eiendomsgrenser, ikke byggerett.</p>
+   {lookupEnabled&&<div className={styles.reference}>
+    <h3>Parsellgrense fra Catastro (pilot)</h3>
+    {parcel.status==="single"&&parcel.reference?<><p>Registrert parsellreferanse: {parcel.reference}</p><a href={parcelGeometryQuery(parcel.reference)} target="_blank" rel="noopener noreferrer">Hent GML-grense fra Catastro</a><p className={styles.note}>Eksternt dokumentoppslag. Filens faktiske referanse, geometri, areal og forhold til den annonserte tomten må verifiseres før kartanalyse. Ingen automatisk arealoverføring.</p></>:<p className={styles.note}>{parcel.status==="conflict"?"Ulike parsellreferanser i tomteregisteret – må avklares.":parcel.status==="invalid"?"Referanseformat må kontrolleres.":"Eksplisitt Catastro-referanse mangler; fritekst brukes ikke automatisk."}</p>}
+   </div>}
    {lookupEnabled&&validPosition&&plotId&&municipality&&<PlotPlanningPoint key={plotId} plotId={plotId}/>}
    {context.references.length>0?<><h3>Kommunale kildeverdier – soner må avklares</h3><ul className={styles.references}>{context.references.map(r=><RuleReference key={r.id} rule={r}/>)}</ul></>:<p>Ingen ordinære kommunale kildeprofiler registrert for denne kommunen. Vi beregner ikke byggekapasitet fra en antatt standardprosent.</p>}
    {context.proposals.length>0&&<><h3>Planforslag / ikke verifisert vedtak</h3><p className={styles.note}>Disse dokumentene kan ikke brukes som gjeldende byggekvoter.</p><ul className={styles.references}>{context.proposals.map(r=><li key={r.id} className={styles.reference}><strong>{r.zone}</strong><p>Vedtaksstatus og faktisk anvendelse må avklares.</p><a href={r.source} target="_blank" rel="noopener noreferrer">Se planmateriale · {r.article}</a></li>)}</ul></>}
