@@ -34,7 +34,7 @@ on:
 jobs:
   seo-structure:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,3 +49,9 @@ jobs:
         run: npm run test:planning
       - name: Verify Next.js integration types
         run: npx tsc --noEmit
+      - name: Verify full Next.js build with isolated inventory
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          PLANNING_WFS_ENABLED: "false"
+          REALTYFLOW_BASE_URL: "http://127.0.0.1:9"
+        run: npm run build
