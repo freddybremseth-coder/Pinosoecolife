@@ -4,6 +4,8 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { CatastroSummary } from "@/components/CatastroSummary";
 import { Footer } from "@/components/Footer";
 import { PlotsMap } from "@/components/PlotsMap";
+import { PlotPlanningInformation } from "@/components/PlotPlanningInformation";
+import { hasPlanningSource } from "@/lib/planning/plot-planning";
 import { PlotEcoLifeStatus } from "@/components/PlotEcoLifeStatus";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLandPlots, type LandPlot } from "@/lib/realtyflow";
@@ -322,6 +324,7 @@ export default async function PlotsPage({
       (!maxPrice || (Number(plot.price || 0) > 0 && Number(plot.price) <= maxPrice))
     );
   });
+  const planningContextCount = filtered.filter(plot => hasPlanningSource(plot.municipality)).length;
   const mapped = filtered.filter((plot) => plot.lat && plot.lng);
   const withCatastro = filtered.filter((plot) => getCatastroRef(plot) || getPolygon(plot) || getParcel(plot));
 
@@ -441,7 +444,7 @@ export default async function PlotsPage({
         <div className={styles.list}>
           <div className={styles.resultsHeader}>
             <h2 className={styles.resultsTitle}>{filtered.length} tomter</h2>
-            <p className={styles.resultsMeta}>{withCatastro.length} med Catastro-data</p>
+            <p className={styles.resultsMeta}>{withCatastro.length} med Catastro-data · {planningContextCount} med kommunalt kildemateriale (ikke bekreftet tomtesone)</p>
           </div>
 
           {filtered.length === 0 && (
@@ -469,7 +472,7 @@ export default async function PlotsPage({
 
                 <dl className={styles.facts}>
                   <div className={styles.fact}><dt>Areal</dt><dd>{plotArea ? `${plotArea.toLocaleString("nb-NO")} m²` : "Ikke oppgitt"}</dd></div>
-                  <div className={styles.fact}><dt>Regulering</dt><dd>{formatZoning(plot)}</dd></div>
+                  <div className={styles.fact}><dt>Oppgitt regulering</dt><dd>{formatZoning(plot)}</dd></div>
                   <div className={styles.fact}><dt>Vann</dt><dd>{plot.water ? "Ja" : "Ikke oppgitt"}</dd></div>
                   <div className={styles.fact}><dt>Strøm</dt><dd>{plot.electricity ? "Ja" : "Ikke oppgitt"}</dd></div>
                   {(plotPolygon || plotParcel) && <div className={styles.fact}><dt>Catastro</dt><dd>{plotPolygon ? `Pol. ${plotPolygon}` : "Pol. -"} / {plotParcel ? `Parc. ${plotParcel}` : "Parc. -"}</dd></div>}
@@ -484,6 +487,8 @@ export default async function PlotsPage({
                   roadReported={plot.road_access === true || plot.roadAccess === true}
                   hasCatastro={Boolean(catastroRef || (plotPolygon && plotParcel))}
                 />
+
+                <PlotPlanningInformation municipality={plot.municipality} catastroRef={catastroRef} lat={plot.lat} lng={plot.lng}/>
 
                 {plot.notes && <p className={styles.notes}>{plot.notes}</p>}
                 {(catastroRef || plot.lat || plot.lng) && (

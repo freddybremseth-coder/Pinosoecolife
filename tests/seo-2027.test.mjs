@@ -42,7 +42,10 @@ test("magazine hub and articles keep structured discovery and next steps", () =>
   assert.match(hub, /"@type": "CollectionPage"/);
   assert.match(hub, /"@type": "ItemList"/);
   assert.match(hub, /Fra inspirasjon til beslutning/);
-  assert.match(hub, /Oppdatert 2\. oktober 2026/);
+  // Article dates must come from the published content, not a hardcoded update label.
+  assert.match(hub, /formatDate\(featured\.published_at \|\| featured\.created_at\)/);
+  assert.match(hub, /formatDate\(article\.published_at \|\| article\.created_at\)/);
+  assert.doesNotMatch(hub, /Oppdatert 2\. oktober 2026/);
 
   const article = read("src/app/magasin/[slug]/page.tsx");
   assert.match(article, /"@id": "https:\/\/www\.freddybremseth\.com\/#person"/);

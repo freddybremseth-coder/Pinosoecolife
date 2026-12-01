@@ -11,3 +11,5 @@ vendor/
 .next/
 out/
 .vercel
+
+.planning-tests/

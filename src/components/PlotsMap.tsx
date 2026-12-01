@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type { LandPlot } from "@/lib/realtyflow";
+import { PLANNING_VIEWER } from "@/lib/planning/plot-planning";
 
 const CATASTRO_WMS_URL = "https://ovc.catastro.meh.es/Cartografia/WMS/ServidorWMS.aspx";
 const CATASTRO_REF_PATTERN = /\b\d{5}[A-Z]\d{7}[A-Z0-9]{7}\b/i;
@@ -120,6 +121,10 @@ function plotKey(plot: PlotWithCatastro) {
   return String(plot.id || `${plotRef(plot)}-${coordinates(plot)}`);
 }
 
+function escapeHtml(value: unknown) {
+  const entities: Record<string, string> = { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" };
+  return String(value ?? "").replace(/[&<>"']/g, ch => entities[ch] || ch);
+}
 function popupHtml(plot: PlotWithCatastro) {
   const ref = getCatastroRef(plot);
   const polygon = getPolygon(plot);
@@ -133,10 +138,11 @@ function popupHtml(plot: PlotWithCatastro) {
     ref ? `Catastro: ${ref}` : "",
   ]
     .filter(Boolean)
+    .map(escapeHtml)
     .join("<br>");
 
   const linkText = ref ? "Åpne i Catastro" : "Finn i Catastro fra kartposisjon";
-  return `<strong>${plotRef(plot)}</strong><br>${facts}<br><a href="${getCatastroUrl(plot)}" target="_blank" rel="noopener noreferrer">${linkText}</a><br><a href="${googleMapsUrl(plot)}" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="${streetViewUrl(plot)}" target="_blank" rel="noopener noreferrer">Street View</a> · <a href="${directionsUrl(plot)}" target="_blank" rel="noopener noreferrer">Veibeskrivelse</a>`;
+  return `<strong>${escapeHtml(plotRef(plot))}</strong><br>${facts}<br><a href="#${encodeURIComponent("plot-"+(plot.id||encodeURIComponent(plotRef(plot))))}">Regulering og tomteopplysninger</a><br><a href="${PLANNING_VIEWER}" target="_blank" rel="noopener noreferrer">Regionalt reguleringskart</a><br><a href="${escapeHtml(getCatastroUrl(plot))}" target="_blank" rel="noopener noreferrer">${linkText}</a><br><a href="${googleMapsUrl(plot)}" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="${streetViewUrl(plot)}" target="_blank" rel="noopener noreferrer">Street View</a> · <a href="${directionsUrl(plot)}" target="_blank" rel="noopener noreferrer">Veibeskrivelse</a>`;
 }
 
 export function PlotsMap({ plots }: { plots: LandPlot[] }) {
@@ -298,9 +304,9 @@ export function PlotsMap({ plots }: { plots: LandPlot[] }) {
         const polygon = getPolygon(plot);
         const parcel = getParcel(plot);
         const tooltipParts = [
-          `<strong>${plotRef(plot)}</strong>`,
+          `<strong>${escapeHtml(plotRef(plot))}</strong>`,
           `${formatEuro(plot.price)} · ${Number(plot.area || 0).toLocaleString("nb-NO")} m²`,
-          polygon || parcel ? `Polígono ${polygon || "-"} · Parcela ${parcel || "-"}` : "",
+          polygon || parcel ? `Polígono ${escapeHtml(polygon || "-")} · Parcela ${escapeHtml(parcel || "-")}` : "",
           catastroRef ? `Ref. catastral: ${catastroRef}` : "",
         ].filter(Boolean);
 
@@ -374,8 +380,9 @@ export function PlotsMap({ plots }: { plots: LandPlot[] }) {
         <button type="button" className={catastroEnabled ? "active" : ""} onClick={() => setCatastroEnabled((value) => !value)}>
           {catastroEnabled ? "Catastro på" : "Catastro av"}
         </button>
-        <span>WMS-lag med parcelgrenser</span>
+        <span>WMS-lag med parsellgrenser</span>
       </div>
+      <p className="plot-planning-map-note"><a href={PLANNING_VIEWER} target="_blank" rel="noopener noreferrer">Åpne Generalitatens reguleringskart</a> · Catastro og regulering er ulike kartgrunnlag. Tomteopplysninger finnes også fra hver markør.</p>
       <div className="plot-visit-planner" aria-label="Planlegg tomtevisning">
         <div className="plot-visit-heading">
           <strong>Planlegg tomtevisning</strong>
@@ -455,6 +462,8 @@ export function PlotsMap({ plots }: { plots: LandPlot[] }) {
         .plot-visit-options label span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .plot-visit-options .plot-focus-button { border: 0; background: #e8f2ff; color: #1d4ed8; border-radius: 4px; padding: 5px 8px; font-weight: 800; cursor: pointer; }
         .plot-visit-options label a { color: #087f5b; font-weight: 800; }
+        .plot-planning-map-note { padding: 8px 12px; margin:0; font-size:.8rem; color:#526459; background:#f7faf6; }
+        .plot-planning-map-note a { color:#205c42; font-weight:750; text-decoration:underline; }
         .catastro-map-surface .leaflet-popup-content a {
           color: #047857;
           font-weight: 900;
