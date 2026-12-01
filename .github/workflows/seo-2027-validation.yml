@@ -9,6 +9,8 @@ on:
       - 'src/lib/seoLandingPages.ts'
       - 'src/lib/planning/**'
       - 'scripts/planning_polygon_coverage.py'
+      - 'scripts/parcel_overlay_report.py'
+      - 'scripts/test_parcel_overlay_report.py'
       - 'scripts/test_planning_polygon_coverage.py'
       - 'scripts/requirements-planning-geometry.txt'
       - 'scripts/check-public-parcel-overlap.py'
@@ -29,6 +31,8 @@ on:
       - 'src/lib/seoLandingPages.ts'
       - 'src/lib/planning/**'
       - 'scripts/planning_polygon_coverage.py'
+      - 'scripts/parcel_overlay_report.py'
+      - 'scripts/test_parcel_overlay_report.py'
       - 'scripts/test_planning_polygon_coverage.py'
       - 'scripts/requirements-planning-geometry.txt'
       - 'scripts/check-public-parcel-overlap.py'
@@ -57,13 +61,20 @@ jobs:
         run: npm ci
       - name: Test planning source and geometry contracts
         run: npm run test:planning
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Setup isolated geometry validation
-        run: python3 -m pip install --only-binary=:all: -r scripts/requirements-planning-geometry.txt
+        run: |
+          python -m venv /tmp/planning-venv
+          /tmp/planning-venv/bin/python -m pip install --only-binary=:all: -r scripts/requirements-planning-geometry.txt
       - name: Validate projected parcel overlap and area reconciliation
-        run: python3 -m unittest discover -s scripts -p test_planning_polygon_coverage.py -v
+        run: |
+          /tmp/planning-venv/bin/python -m unittest discover -s scripts -p test_planning_polygon_coverage.py -v
+          /tmp/planning-venv/bin/python -m unittest discover -s scripts -p test_parcel_overlay_report.py -v
       - name: Public whole-parcel diagnostic (not a release approval)
         continue-on-error: true
-        run: python3 scripts/check-public-parcel-overlap.py
+        run: /tmp/planning-venv/bin/python scripts/check-public-parcel-overlap.py
       - name: Verify Next.js integration types
         run: npx tsc --noEmit
       - name: Verify full Next.js build with isolated inventory
