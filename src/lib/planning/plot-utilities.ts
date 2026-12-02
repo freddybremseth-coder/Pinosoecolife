@@ -7,7 +7,7 @@ export type PlotUtilityProfile={water:UtilityFact[];electricity:UtilityFact[];ac
 type Input={source?:string;notes?:string;water?:boolean;electricity?:boolean;road_access?:boolean;roadAccess?:boolean};
 const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 const add=(a:UtilityFact[],label:string,state:UtilityFact["state"])=>{if(!a.some(x=>x.label===label))a.push({label,state});};
-const negative=/(?:\bno (?:tiene|hay|dispone de|es posible|se puede|existe)\b|\bsin\b|\bimposible\b|\bnot available\b|\bno (?:water|well|electricity)\b|\bikke\b|\bingen\b)/;
+const negative=/(?:\bno (?:tiene|hay|dispone de|es posible|se puede|existe)\b|\bsin\b|\bimposible\b|\bnot available\b|\bno (?:water|well|electricity)\b|\bikke (?:mulig|tilgjengelig|tilkoblet)\b|\bingen\b)/;
 const tentative=/(?:\bposible\b|\bposibilidad\b|\bpuede\b|\bquizas\b|\bprobablemente\b|\bpossible\b|\bpotential\b|\bmulig\b|\bmulighet\b)/;
 function mentions(text:string,pattern:RegExp){
  // Bound each occurrence by adjacent service topics/punctuation, not the whole ad.
@@ -16,7 +16,11 @@ function mentions(text:string,pattern:RegExp){
   const i=m.index??0,end=i+m[0].length;
   const before=text.slice(Math.max(0,i-48),i).split(/[;.!?+]|\b(?:agua|luz|riego|electricidad|water|electricity|strom|vann|pozo|well|bronn)\b/).pop()??"";
   const after=text.slice(end,end+72).split(/[;.!?+]|\b(?:agua|luz|riego|electricidad|water|electricity|strom|vann|pozo|well|bronn|placas|paneles|solcelle)\b/)[0]??"";
-  out.push(before.trim()+" "+m[0]+" "+after.trim());
+  // Only prefix qualifiers syntactically attached to this topic count.
+  // "Agua potable: posible Agua de riego: sí" must not transfer "posible".
+  const prefix=before.match(/(?:\bno (?:tiene|hay|dispone de|es posible(?: conectar)?|se puede(?: conectar)?)|\bsin|\bposibilidad de|\bposible conexion a|\bno (?:existing|available)|\bno|\bingen|\bmulighet for)\s*$/)?.[0]??"";
+  const suffix=after.replace(/\b(?:no tiene|no hay|sin|posibilidad de)\s*$/,"").trim();
+  out.push(prefix.trim()+" "+m[0]+" "+suffix);
  }
  return out;
 }
@@ -38,7 +42,9 @@ export function extractPlotUtilities(plot:Input):PlotUtilityProfile{
   if(/\briego\s*\+\s*posibilidad de luz\b/.test(text))add(water,"Vanningsvann oppgitt","reported");
   const drinkingText=text.replace(/\b(?:sistema|sistemas|equipo) de potabilizacion(?: de agua potable)?\b/g,"[behandling]");
   classify(water,mentions(drinkingText,/\bagua potable\b|\bdrinking water\b|\bdrikkevann\b/g),"Drikkevann oppgitt","Drikkevann kan være mulig","Drikkevann oppgitt utilgjengelig");
-  if(/\bagua de riego\s*\+\s*potable\b/.test(drinkingText)&&!/\b(?:sin|no tiene) agua de riego\b/.test(drinkingText))add(water,"Drikkevann oppgitt","reported");
+  if(/\bagua de riego\s*\+\s*potable\b/.test(drinkingText)&&!/\b(?:sin|no tiene) agua de riego\b/.test(drinkingText)){
+   classify(water,mentions(drinkingText,/\bpotable\b/g).filter(x=>!/\bagua potable\b/.test(x)),"Drikkevann oppgitt","Drikkevann kan være mulig","Drikkevann oppgitt utilgjengelig");
+  }
   if(/\b(?:sistema|equipo) de potabilizacion\b/.test(text))add(water,/\b(?:incluimos|incluida|incluido)\b/.test(text)?"Vannrensingssystem oppgitt inkludert":"Vannrensingssystem omtalt","alternative");
   classify(water,mentions(text,/\b(?:pozo (?:propio|existente)|own well|egen bronn)\b/g),"Egen brønn oppgitt","Egen brønn kan være mulig","Egen brønn oppgitt utilgjengelig");
   classify(water,mentions(text,/\b(?:agua (?:en|a pie de) (?:el |la )?(?:lindero|limite)|agua a pie de parcela|water (?:at|on) (?:the )?(?:boundary|plot boundary)|vann (?:ved|pa) tomtegrensen)\b/g),"Vann ved tomtegrensen oppgitt","Vann ved tomtegrensen kan være mulig","Vann ved tomtegrensen oppgitt utilgjengelig");
