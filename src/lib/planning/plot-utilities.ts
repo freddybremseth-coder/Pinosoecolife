@@ -5,7 +5,7 @@
 export type UtilityFact={label:string;state:"reported"|"possible"|"unavailable"|"alternative"|"review"};
 export type PlotUtilityProfile={water:UtilityFact[];electricity:UtilityFact[];access:UtilityFact[];source:"google_maps"|"structured_only"};
 type Input={source?:string;notes?:string;water?:boolean;electricity?:boolean;road_access?:boolean;roadAccess?:boolean};
-const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ø/g,"o").replace(/æ/g,"ae").replace(/\s+/g," ").trim();
 const add=(a:UtilityFact[],label:string,state:UtilityFact["state"])=>{if(!a.some(x=>x.label===label))a.push({label,state});};
 const negative=/(?:\bno (?:tiene|hay|dispone de|es posible|se puede|existe)\b|\bsin\b|\bimposible\b|\bnot available\b|\bno (?:water|well|electricity)\b|\bikke (?:mulig|tilgjengelig|tilkoblet)\b|\bingen\b)/;
 const tentative=/(?:\bposible\b|\bposibilidad\b|\bpuede\b|\bquizas\b|\bprobablemente\b|\bpossible\b|\bpotential\b|\bmulig\b|\bmulighet\b)/;
