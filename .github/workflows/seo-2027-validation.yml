@@ -7,6 +7,7 @@ on:
       - 'src/app/**/*.css'
       - 'src/components/**/*.tsx'
       - 'src/lib/seoLandingPages.ts'
+      - 'src/lib/planning/**'
       - 'src/app/sitemap.ts'
       - 'src/app/robots.ts'
       - 'tests/seo-2027.test.mjs'
@@ -18,6 +19,7 @@ on:
       - 'src/app/**/*.css'
       - 'src/components/**/*.tsx'
       - 'src/lib/seoLandingPages.ts'
+      - 'src/lib/planning/**'
       - 'src/app/sitemap.ts'
       - 'src/app/robots.ts'
       - 'tests/seo-2027.test.mjs'
@@ -37,5 +39,7 @@ jobs:
         run: node --test tests/seo-2027.test.mjs
       - name: Install locked dependencies
         run: npm ci
+      - name: Test planning source identity and search fields
+        run: npm run test:planning
       - name: Verify Next.js integration types
         run: npx tsc --noEmit
