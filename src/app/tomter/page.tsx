@@ -5,6 +5,8 @@ import { CatastroSummary } from "@/components/CatastroSummary";
 import { Footer } from "@/components/Footer";
 import { PlotsMap } from "@/components/PlotsMap";
 import { PlotPlanningInformation } from "@/components/PlotPlanningInformation";
+import { identifyPlot } from "@/lib/planning/plot-identity";
+import { ruralSigpacSearchFields } from "@/lib/planning/sigpac-search";
 import { hasPlanningSource } from "@/lib/planning/plot-planning";
 import { PlotEcoLifeStatus } from "@/components/PlotEcoLifeStatus";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -324,7 +326,7 @@ export default async function PlotsPage({
       (!maxPrice || (Number(plot.price || 0) > 0 && Number(plot.price) <= maxPrice))
     );
   });
-  const planningContextCount = filtered.filter(plot => hasPlanningSource(plot.municipality)).length;
+  const planningContextCount = filtered.filter(plot => hasPlanningSource(identifyPlot(plot).municipality??undefined)).length;
   const mapped = filtered.filter((plot) => plot.lat && plot.lng);
   const withCatastro = filtered.filter((plot) => getCatastroRef(plot) || getPolygon(plot) || getParcel(plot));
 
@@ -455,16 +457,18 @@ export default async function PlotsPage({
           )}
 
           {filtered.map((plot) => {
-            const catastroRef = getCatastroRef(plot);
-            const plotPolygon = getPolygon(plot);
-            const plotParcel = getParcel(plot);
+            const identity = identifyPlot(plot);
+            const catastroRef = identity.displayReference || "";
+            const search = ruralSigpacSearchFields(identity.parcelReference);
+            const plotPolygon = search?.polygon;
+            const plotParcel = search?.parcel;
             const plotArea = getPlotArea(plot);
 
             return (
               <article className={styles.card} id={`plot-${plot.id || encodeURIComponent(plotRef(plot))}`} key={plot.id || plotRef(plot)}>
                 <div className={styles.cardTop}>
                   <div>
-                    <p className={styles.cardLocation}>{plot.municipality || plot.location || "Innlandet"}</p>
+                    <p className={styles.cardLocation}>{identity.municipality || plot.municipality || plot.location || "Innlandet"}</p>
                     <h2>{plotRef(plot)}</h2>
                   </div>
                   <strong className={styles.price}>{formatEuro(plot.price)}</strong>
@@ -473,26 +477,32 @@ export default async function PlotsPage({
                 <dl className={styles.facts}>
                   <div className={styles.fact}><dt>Areal</dt><dd>{plotArea ? `${plotArea.toLocaleString("nb-NO")} m²` : "Ikke oppgitt"}</dd></div>
                   <div className={styles.fact}><dt>Oppgitt regulering</dt><dd>{formatZoning(plot)}</dd></div>
-                  <div className={styles.fact}><dt>Vann</dt><dd>{plot.water ? "Ja" : "Ikke oppgitt"}</dd></div>
-                  <div className={styles.fact}><dt>Strøm</dt><dd>{plot.electricity ? "Ja" : "Ikke oppgitt"}</dd></div>
+                  <div className={styles.fact}><dt>Vann</dt><dd>{plot.water === true ? "Oppgitt ja" : "Ikke oppgitt"}</dd></div>
+                  <div className={styles.fact}><dt>Strøm</dt><dd>{plot.electricity === true ? "Oppgitt ja" : "Ikke oppgitt"}</dd></div>
                   {(plotPolygon || plotParcel) && <div className={styles.fact}><dt>Catastro</dt><dd>{plotPolygon ? `Pol. ${plotPolygon}` : "Pol. -"} / {plotParcel ? `Parc. ${plotParcel}` : "Parc. -"}</dd></div>}
                   {catastroRef && <div className={styles.fact}><dt>Ref. catastral</dt><dd>{catastroRef}</dd></div>}
                 </dl>
 
                 <PlotEcoLifeStatus
-                  hasArea={plotArea > 0}
-                  hasZoning={Boolean(getPlotZoning(plot))}
+                  area={plotArea}
+                  zoning={getPlotZoning(plot)?formatZoning(plot):undefined}
+                  price={plot.price}
+                  municipality={identity.municipality}
+                  municipalityInferred={identity.municipalityBasis==="reference_prefix"}
+                  catastroReference={catastroRef}
+                  polygon={plotPolygon}
+                  parcel={plotParcel}
                   waterReported={plot.water === true}
                   electricityReported={plot.electricity === true}
                   roadReported={plot.road_access === true || plot.roadAccess === true}
                   hasCatastro={Boolean(catastroRef || (plotPolygon && plotParcel))}
                 />
 
-                <PlotPlanningInformation municipality={plot.municipality} catastroRef={catastroRef} lat={plot.lat} lng={plot.lng}/>
+                <PlotPlanningInformation municipality={identity.municipality??undefined} municipalityBasis={identity.municipalityBasis} catastroRef={catastroRef} parcelReference={identity.parcelReference} needsParcelReview={identity.needsParcelReview} lat={plot.lat} lng={plot.lng}/>
 
                 {plot.notes && <p className={styles.notes}>{plot.notes}</p>}
                 {(catastroRef || plot.lat || plot.lng) && (
-                  <a className={styles.catastroLink} href={getCatastroUrl(plot)} target="_blank" rel="noopener noreferrer">
+                  <a className={styles.catastroLink} href={catastroRef?`/api/catastro/redirect?refcat=${encodeURIComponent(catastroRef)}`:plot.lat&&plot.lng?`/api/catastro/redirect?lat=${encodeURIComponent(String(plot.lat))}&lng=${encodeURIComponent(String(plot.lng))}`:"https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx"} target="_blank" rel="noopener noreferrer">
                     {catastroRef ? "Åpne tomten i Catastro" : "Finn i Catastro fra kartposisjon"} <ExternalLink size={15} />
                   </a>
                 )}
