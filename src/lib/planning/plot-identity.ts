@@ -3,7 +3,7 @@ import { resolveParcelReference } from "./catastro-parcel";
 
 // DGC reference structure; the rural prefix is a municipality clue, not planning zoning.
 // INE Alicante municipality table: https://www.ine.es/sdc/es/tablas/provincial/03/V3.html
-const municipalities:Record<string,string>={"03002":"Agost","03019":"Aspe","03031":"Benidorm","03043":"Biar","03077":"Hondón de las Nieves","03078":"Hondón de los Frailes","03079":"Ibi","03081":"Xaló","03088":"Monforte del Cid","03089":"Monóvar","03090":"Mutxamel","03093":"Novelda","03105":"Pinoso","03114":"La Romana","03123":"Sax","03140":"Villena"};
+const municipalities:Record<string,string>={"03002":"Agost","03019":"Aspe","03031":"Benidorm","03043":"Biar","03065":"Elche","03077":"Hondón de las Nieves","03078":"Hondón de los Frailes","03079":"Ibi","03081":"Xaló","03088":"Monforte del Cid","03089":"Monóvar","03090":"Mutxamel","03093":"Novelda","03105":"Pinoso","03114":"La Romana","03123":"Sax","03140":"Villena"};
 const rural=/^\d{5}[A-Z]\d{8}(?:\d{4}[A-Z0-9]{2})?$/;
 const urban=/^\d{7}[A-Z]{2}\d{4}[A-Z](?:\d{4}[A-Z0-9]{2})?$/;
 export function cleanReference(value:unknown){
