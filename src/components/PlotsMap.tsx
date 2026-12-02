@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import type { LandPlot } from "@/lib/realtyflow";
 import { identifyPlot } from "@/lib/planning/plot-identity";
 import { ruralSigpacSearchFields } from "@/lib/planning/sigpac-search";
-import { PLANNING_VIEWER } from "@/lib/planning/plot-planning";
+import { PLANNING_VIEWER, planningViewerAt } from "@/lib/planning/plot-planning";
 
 const CATASTRO_WMS_URL = "https://ovc.catastro.meh.es/Cartografia/WMS/ServidorWMS.aspx";
 
@@ -109,7 +109,7 @@ function popupHtml(plot: PlotWithCatastro) {
     .join("<br>");
 
   const linkText = ref ? "Åpne i Catastro" : "Finn i Catastro fra kartposisjon";
-  return `<strong>${escapeHtml(plotRef(plot))}</strong><br>${facts}<br><a href="#${encodeURIComponent("plot-"+(plot.id||encodeURIComponent(plotRef(plot))))}">Regulering og tomteopplysninger</a><br><a href="${PLANNING_VIEWER}" target="_blank" rel="noopener noreferrer">Regionalt reguleringskart</a><br><a href="${escapeHtml(getCatastroUrl(plot))}" target="_blank" rel="noopener noreferrer">${linkText}</a><br><a href="${googleMapsUrl(plot)}" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="${streetViewUrl(plot)}" target="_blank" rel="noopener noreferrer">Street View</a> · <a href="${directionsUrl(plot)}" target="_blank" rel="noopener noreferrer">Veibeskrivelse</a>`;
+  return `<strong>${escapeHtml(plotRef(plot))}</strong><br>${facts}<br><a href="#${encodeURIComponent("plot-"+(plot.id||encodeURIComponent(plotRef(plot))))}">Regulering og tomteopplysninger</a><br><a href="${escapeHtml(planningViewerAt(plot.lat,plot.lng)||PLANNING_VIEWER)}" target="_blank" rel="noopener noreferrer">${planningViewerAt(plot.lat,plot.lng)?"Reguleringskart ved tomten":"Regionalt reguleringskart"}</a><br><a href="${escapeHtml(getCatastroUrl(plot))}" target="_blank" rel="noopener noreferrer">${linkText}</a><br><a href="${googleMapsUrl(plot)}" target="_blank" rel="noopener noreferrer">Google Maps</a> · <a href="${streetViewUrl(plot)}" target="_blank" rel="noopener noreferrer">Street View</a> · <a href="${directionsUrl(plot)}" target="_blank" rel="noopener noreferrer">Veibeskrivelse</a>`;
 }
 
 export function PlotsMap({ plots }: { plots: LandPlot[] }) {

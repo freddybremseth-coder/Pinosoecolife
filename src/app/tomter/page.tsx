@@ -105,12 +105,16 @@ function getPlotArea(plot: PlotWithCatastro) {
   return importedArea;
 }
 
-function getPlotZoning(plot: PlotWithCatastro) {
+function getSourceTextZoning(plot: PlotWithCatastro) {
   const sourceText = normalize([plotRef(plot), plot.location, plot.notes].filter(Boolean).join(" "));
   if (/\burbanizable\b/.test(sourceText)) return "urbanizable";
   if (/\burbano\b|\burbana\b/.test(sourceText)) return "urbano";
   if (/\brustico\b|\brustica\b/.test(sourceText)) return "rustico";
-  return normalize(plot.zoning) || "";
+  return "";
+}
+
+function getPlotZoning(plot: PlotWithCatastro) {
+  return getSourceTextZoning(plot) || normalize(plot.zoning) || "";
 }
 
 function formatZoning(plot: PlotWithCatastro) {
@@ -453,7 +457,7 @@ export default async function PlotsPage({
                   hasCatastro={Boolean(catastroRef || (plotPolygon && plotParcel))}
                 />
 
-                <PlotPlanningInformation municipality={identity.municipality??undefined} municipalityBasis={identity.municipalityBasis} catastroRef={catastroRef} parcelReference={identity.parcelReference} needsParcelReview={identity.needsParcelReview} lat={plot.lat} lng={plot.lng}/>
+                <PlotPlanningInformation recordedMunicipality={identity.recordedMunicipality} reportedZoning={plot.zoning} sourceZoning={getSourceTextZoning(plot)} municipality={identity.municipality??undefined} municipalityBasis={identity.municipalityBasis} catastroRef={catastroRef} parcelReference={identity.parcelReference} needsParcelReview={identity.needsParcelReview} lat={plot.lat} lng={plot.lng}/>
 
                 {plot.notes && <p className={styles.notes}>{plot.notes}</p>}
                 {(catastroRef || plot.lat || plot.lng) && (
