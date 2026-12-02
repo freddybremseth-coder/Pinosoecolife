@@ -32,3 +32,8 @@ test("unlabelled free text, unknown rural code and invalid reference formats sta
  assert.equal(identifyPlot({catastro_ref:"30022A006002240000WU"}).municipality,null);
  assert.equal(cleanReference("garbage 03105A006002240000WU"),null);
 });
+
+test("Villena listing from rural reference resolves municipal source and search identity",()=>{
+ const r=identifyPlot({municipality:"",plot_number:"Parcela 51 / 188",notes:"12.370 m²  40.000€  Cadastral number: 03140A051001880000WH"});
+ assert.equal(r.municipality,"Villena");assert.equal(r.municipalityBasis,"reference_prefix");assert.equal(r.parcelReference,"03140A05100188");assert.ok(getPlotPlanningContext(r.municipality??undefined).references.length>0);assert.equal(r.buildabilityEstablished,false);
+});
