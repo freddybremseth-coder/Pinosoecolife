@@ -13,7 +13,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { getLandPlots, type LandPlot } from "@/lib/realtyflow";
 import styles from "./plots.module.css";
 
-const CATASTRO_REF_PATTERN = /\b\d{5}[A-Z]\d{7}[A-Z0-9]{7}\b/i;
 
 type PlotWithCatastro = LandPlot & {
   cadastral_reference?: string;
@@ -75,53 +74,14 @@ function plotRef(plot: PlotWithCatastro) {
   return plot.plot_number || plot.plotNumber || plot.id || "Tomt";
 }
 
-function cleanCatastroRef(value?: string | number) {
-  const normalized = String(value || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
-  const directMatch = normalized.match(CATASTRO_REF_PATTERN);
-  if (directMatch) return directMatch[0];
-
-  const looseMatch = String(value || "").toUpperCase().match(CATASTRO_REF_PATTERN);
-  return looseMatch?.[0] || "";
-}
-
-function extractCatastroRefFromPlot(plot: PlotWithCatastro) {
-  return cleanCatastroRef(
-    [plot.notes, plot.location, plot.municipality, plotRef(plot), plot.registry_number, plot.finca_registral]
-      .filter(Boolean)
-      .join(" "),
-  );
-}
-
 function getCatastroRef(plot: PlotWithCatastro) {
-  return (
-    cleanCatastroRef(plot.cadastral_reference) ||
-    cleanCatastroRef(plot.cadastralReference) ||
-    cleanCatastroRef(plot.referencia_catastral) ||
-    cleanCatastroRef(plot.referenciaCatastral) ||
-    cleanCatastroRef(plot.catastro_ref) ||
-    cleanCatastroRef(plot.catastroRef) ||
-    extractCatastroRefFromPlot(plot)
-  );
+  return identifyPlot(plot).displayReference || "";
 }
-
-function getPolygonFromRef(ref: string) {
-  const match = ref.match(/^\d{5}[A-Z](\d{3})/i);
-  return normalizeNumber(match?.[1]);
-}
-
-function getParcelFromRef(ref: string) {
-  const match = ref.match(/^\d{5}[A-Z]\d{3}(\d{5})/i);
-  return normalizeNumber(match?.[1]);
-}
-
 function getPolygon(plot: PlotWithCatastro) {
-  const direct = plot.poligono || plot.polígono || plot.polygon || "";
-  return direct || getPolygonFromRef(getCatastroRef(plot));
+  return ruralSigpacSearchFields(identifyPlot(plot).parcelReference)?.polygon || "";
 }
-
 function getParcel(plot: PlotWithCatastro) {
-  const direct = plot.parcela || plot.parcel || "";
-  return direct || getParcelFromRef(getCatastroRef(plot));
+  return ruralSigpacSearchFields(identifyPlot(plot).parcelReference)?.parcel || "";
 }
 
 function parseSourceArea(notes?: string) {
@@ -167,13 +127,7 @@ function matchesPolygonParcel(plot: PlotWithCatastro, polygon?: string, parcel?:
 
   const plotPolygon = normalizeNumber(getPolygon(plot));
   const plotParcel = normalizeNumber(getParcel(plot));
-  const ref = getCatastroRef(plot);
-  const haystack = plotText(plot);
-
-  return (
-    (!selectedPolygon || plotPolygon === selectedPolygon || haystack.includes(`poligono ${selectedPolygon}`) || ref.includes(selectedPolygon.padStart(3, "0"))) &&
-    (!selectedParcel || plotParcel === selectedParcel || haystack.includes(`parcela ${selectedParcel}`) || ref.includes(selectedParcel.padStart(5, "0")))
-  );
+  return (!selectedPolygon || plotPolygon === selectedPolygon) && (!selectedParcel || plotParcel === selectedParcel);
 }
 
 function getCatastroUrl(plot: PlotWithCatastro) {
@@ -263,6 +217,7 @@ function plotText(plot: PlotWithCatastro) {
       plotRef(plot),
       plot.location,
       plot.municipality,
+      identifyPlot(plot).municipality,
       plot.zoning,
       plot.notes,
       getCatastroRef(plot),
