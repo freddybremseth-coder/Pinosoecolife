@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type { LandPlot } from "@/lib/realtyflow";
+import { identifyPlot } from "@/lib/planning/plot-identity";
+import { ruralSigpacSearchFields } from "@/lib/planning/sigpac-search";
 import { PLANNING_VIEWER } from "@/lib/planning/plot-planning";
 
 const CATASTRO_WMS_URL = "https://ovc.catastro.meh.es/Cartografia/WMS/ServidorWMS.aspx";
-const CATASTRO_REF_PATTERN = /\b\d{5}[A-Z]\d{7}[A-Z0-9]{7}\b/i;
 
 type PlotWithCatastro = LandPlot & {
   cadastral_reference?: string;
@@ -33,48 +34,14 @@ function plotRef(plot: PlotWithCatastro) {
   return plot.plot_number || plot.plotNumber || plot.id || "Tomt";
 }
 
-function cleanCatastroRef(value?: string | number) {
-  const normalized = String(value || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
-  const directMatch = normalized.match(CATASTRO_REF_PATTERN);
-  if (directMatch) return directMatch[0];
-
-  const looseMatch = String(value || "").toUpperCase().match(CATASTRO_REF_PATTERN);
-  return looseMatch?.[0] || "";
-}
-
-function extractCatastroRefFromPlot(plot: PlotWithCatastro) {
-  return cleanCatastroRef(
-    [
-      plot.notes,
-      plot.location,
-      plot.municipality,
-      plotRef(plot),
-      plot.registry_number,
-      plot.finca_registral,
-    ]
-      .filter(Boolean)
-      .join(" "),
-  );
-}
-
 function getCatastroRef(plot: PlotWithCatastro) {
-  return (
-    cleanCatastroRef(plot.cadastral_reference) ||
-    cleanCatastroRef(plot.cadastralReference) ||
-    cleanCatastroRef(plot.referencia_catastral) ||
-    cleanCatastroRef(plot.referenciaCatastral) ||
-    cleanCatastroRef(plot.catastro_ref) ||
-    cleanCatastroRef(plot.catastroRef) ||
-    extractCatastroRefFromPlot(plot)
-  );
+  return identifyPlot(plot).displayReference || "";
 }
-
 function getPolygon(plot: PlotWithCatastro) {
-  return plot.poligono || plot.polígono || plot.polygon || "";
+  return ruralSigpacSearchFields(identifyPlot(plot).parcelReference)?.polygon || "";
 }
-
 function getParcel(plot: PlotWithCatastro) {
-  return plot.parcela || plot.parcel || "";
+  return ruralSigpacSearchFields(identifyPlot(plot).parcelReference)?.parcel || "";
 }
 
 function getCatastroUrl(plot: PlotWithCatastro) {
@@ -130,7 +97,7 @@ function popupHtml(plot: PlotWithCatastro) {
   const polygon = getPolygon(plot);
   const parcel = getParcel(plot);
   const facts = [
-    plot.location || plot.municipality || "Spania",
+    identifyPlot(plot).municipality || plot.municipality || plot.location || "Spania",
     formatEuro(plot.price),
     `${Number(plot.area || 0).toLocaleString("nb-NO")} m²`,
     polygon ? `Polígono ${polygon}` : "",
@@ -174,7 +141,7 @@ export function PlotsMap({ plots }: { plots: LandPlot[] }) {
   }, [validPlotsForVisit, nearbyPosition]);
   const normalizedSearch = plotSearch.trim().toLocaleLowerCase("nb-NO");
   const filteredPlannerPlots = orderedPlots.filter((plot) =>
-    !normalizedSearch || [plotRef(plot), plot.municipality, plot.location, plot.notes]
+    !normalizedSearch || [plotRef(plot), identifyPlot(plot).municipality, plot.municipality, plot.location, plot.notes]
       .filter(Boolean).join(" ").toLocaleLowerCase("nb-NO").includes(normalizedSearch),
   );
   const visiblePlannerPlots = showAllPlots || normalizedSearch
@@ -417,7 +384,7 @@ export function PlotsMap({ plots }: { plots: LandPlot[] }) {
           {visiblePlannerPlots.map((plot) => (
             <label key={plotKey(plot)}>
               <input type="checkbox" checked={selectedKeys.includes(plotKey(plot))} disabled={selectedKeys.length >= 8 && !selectedKeys.includes(plotKey(plot))} onChange={() => togglePlot(plotKey(plot))} />
-              <span>{plotRef(plot)} · {plot.municipality || plot.location || "Spania"} · {formatEuro(plot.price)} · {Number(plot.area || 0).toLocaleString("nb-NO")} m²</span>
+              <span>{plotRef(plot)} · {identifyPlot(plot).municipality || plot.municipality || plot.location || "Spania"} · {formatEuro(plot.price)} · {Number(plot.area || 0).toLocaleString("nb-NO")} m²</span>
               <button type="button" className="plot-focus-button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); focusPlot(plot); }} aria-label={`Vis ${plotRef(plot)} på kartet`}>Kart</button>
               
             </label>
