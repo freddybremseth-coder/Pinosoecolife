@@ -5,6 +5,7 @@ import { CatastroSummary } from "@/components/CatastroSummary";
 import { Footer } from "@/components/Footer";
 import { PlotsMap } from "@/components/PlotsMap";
 import { PlotPlanningInformation } from "@/components/PlotPlanningInformation";
+import { extractPlotUtilities } from "@/lib/planning/plot-utilities";
 import { identifyPlot } from "@/lib/planning/plot-identity";
 import { ruralSigpacSearchFields } from "@/lib/planning/sigpac-search";
 import { hasPlanningSource } from "@/lib/planning/plot-planning";
@@ -413,6 +414,7 @@ export default async function PlotsPage({
 
           {filtered.map((plot) => {
             const identity = identifyPlot(plot);
+            const utilities = extractPlotUtilities(plot);
             const catastroRef = identity.displayReference || "";
             const search = ruralSigpacSearchFields(identity.parcelReference);
             const plotPolygon = search?.polygon;
@@ -432,8 +434,8 @@ export default async function PlotsPage({
                 <dl className={styles.facts}>
                   <div className={styles.fact}><dt>Areal</dt><dd>{plotArea ? `${plotArea.toLocaleString("nb-NO")} m²` : "Ikke oppgitt"}</dd></div>
                   <div className={styles.fact}><dt>Oppgitt regulering</dt><dd>{formatZoning(plot)}</dd></div>
-                  <div className={styles.fact}><dt>Vann</dt><dd>{plot.water === true ? "Oppgitt ja" : "Ikke oppgitt"}</dd></div>
-                  <div className={styles.fact}><dt>Strøm</dt><dd>{plot.electricity === true ? "Oppgitt ja" : "Ikke oppgitt"}</dd></div>
+                  <div className={styles.fact}><dt>Vann</dt><dd>{utilities.water.length?utilities.water.map(f=>f.label).join(" · "):"Ikke oppgitt"}</dd></div>
+                  <div className={styles.fact}><dt>Strøm</dt><dd>{utilities.electricity.length?utilities.electricity.map(f=>f.label).join(" · "):"Ikke oppgitt"}</dd></div>
                   {(plotPolygon || plotParcel) && <div className={styles.fact}><dt>Catastro</dt><dd>{plotPolygon ? `Pol. ${plotPolygon}` : "Pol. -"} / {plotParcel ? `Parc. ${plotParcel}` : "Parc. -"}</dd></div>}
                   {catastroRef && <div className={styles.fact}><dt>Ref. catastral</dt><dd>{catastroRef}</dd></div>}
                 </dl>
@@ -447,9 +449,7 @@ export default async function PlotsPage({
                   catastroReference={catastroRef}
                   polygon={plotPolygon}
                   parcel={plotParcel}
-                  waterReported={plot.water === true}
-                  electricityReported={plot.electricity === true}
-                  roadReported={plot.road_access === true || plot.roadAccess === true}
+                  utilities={utilities}
                   hasCatastro={Boolean(catastroRef || (plotPolygon && plotParcel))}
                 />
 
