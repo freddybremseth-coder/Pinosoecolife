@@ -41,7 +41,7 @@ export function extractPlotUtilities(plot:Input):PlotUtilityProfile{
   if(/\bagua de riego\s*\+\s*potable\b/.test(drinkingText)&&!/\b(?:sin|no tiene) agua de riego\b/.test(drinkingText))add(water,"Drikkevann oppgitt","reported");
   if(/\b(?:sistema|equipo) de potabilizacion\b/.test(text))add(water,/\b(?:incluimos|incluida|incluido)\b/.test(text)?"Vannrensingssystem oppgitt inkludert":"Vannrensingssystem omtalt","alternative");
   classify(water,mentions(text,/\b(?:pozo (?:propio|existente)|own well|egen bronn)\b/g),"Egen brønn oppgitt","Egen brønn kan være mulig","Egen brønn oppgitt utilgjengelig");
-  classify(water,mentions(text,/\b(?:agua (?:en|a pie de) (?:el |la )?(?:lindero|limite|parcela)|water (?:at|on) (?:the )?(?:boundary|plot boundary)|vann (?:ved|pa) tomtegrensen)\b/g),"Vann ved tomtegrensen oppgitt","Vann ved tomtegrensen kan være mulig","Vann ved tomtegrensen oppgitt utilgjengelig");
+  classify(water,mentions(text,/\b(?:agua (?:en|a pie de) (?:el |la )?(?:lindero|limite)|agua a pie de parcela|water (?:at|on) (?:the )?(?:boundary|plot boundary)|vann (?:ved|pa) tomtegrensen)\b/g),"Vann ved tomtegrensen oppgitt","Vann ved tomtegrensen kan være mulig","Vann ved tomtegrensen oppgitt utilgjengelig");
   if(/\b(?:no (?:hay|tiene|dispone de) agua(?! de riego| potable)|sin agua(?! de riego| potable)|agua\s*:\s*(?:no|imposible)|no es posible (?:conectar|tener) agua|water\s*:\s*(?:not possible|no)|vann\s*:\s*(?:nei|ikke mulig)|ikke mulig med vann)\b/.test(text))add(water,"Vann oppgitt utilgjengelig / ikke mulig","unavailable");
   if(/\b(?:luz\s*(?:\+|y)\s*agua|agua\s*(?:\+|y)\s*luz)\s*:\s*ok\b/.test(text)||/\bluz y agua ok\b/.test(text)){
    add(water,"Vann oppgitt tilgjengelig (type ikke spesifisert)","reported");add(electricity,"Strøm oppgitt tilgjengelig (tilkobling ikke bekreftet)","reported");
@@ -65,9 +65,9 @@ export function extractPlotUtilities(plot:Input):PlotUtilityProfile{
   if(/\b(?:sin acceso|no tiene acceso|no hay acceso|ingen adkomst)\b/.test(text))add(access,"Adkomst oppgitt ikke tilgjengelig","unavailable");
   if(/\b(?:acceso posible|posibilidad de acceso|mulig adkomst)\b/.test(text))add(access,"Adkomst kan være mulig","possible");
  }
- if(plot.water===true&&!water.length)add(water,"Vann oppgitt i tomteregisteret","reported");
- if(plot.electricity===true&&!electricity.length)add(electricity,"Strøm oppgitt i tomteregisteret","reported");
- if((plot.road_access===true||plot.roadAccess===true)&&!access.length)add(access,"Adkomst oppgitt i tomteregisteret","reported");
+ if(plot.water===true){if(!water.length)add(water,"Vann oppgitt i tomteregisteret","reported");else if(water.some(x=>x.state==="unavailable"))add(water,"Ulike vannopplysninger i register og import – må avklares","review");}
+ if(plot.electricity===true){if(!electricity.length)add(electricity,"Strøm oppgitt i tomteregisteret","reported");else if(electricity.some(x=>x.state==="unavailable"))add(electricity,"Ulike strømopplysninger i register og import – må avklares","review");}
+ if(plot.road_access===true||plot.roadAccess===true){if(!access.length)add(access,"Adkomst oppgitt i tomteregisteret","reported");else if(access.some(x=>x.state==="unavailable"))add(access,"Ulike adkomstopplysninger i register og import – må avklares","review");}
  // Keep unknown separate from statements that are explicit, but too ambiguous to classify.
  if(text&&!water.length&&/\b(?:agua|riego|pozo|water|well|vann|bronn)\b/.test(text))add(water,"Vann omtalt – se originalteksten","review");
  if(text&&!electricity.length&&/\b(?:luz|electricidad|electricity|strom)\b/.test(text))add(electricity,"Strøm omtalt – se originalteksten","review");
