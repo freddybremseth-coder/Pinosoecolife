@@ -80,6 +80,16 @@ export default function SelfSufficientLifePage() {
           <Link href="/#kontakt">Fortell oss om planen din <ArrowRight size={17} /></Link>
         </div>
       </section>
+      <section className={`${styles.container} ${styles.band}`} aria-labelledby="reader-research-title">
+        <div>
+          <p className={styles.eyebrow}>Leserundersøkelse · ny bokidé</p>
+          <h2 id="reader-research-title">The Mediterranean Homestead</h2>
+          <p>Freddy Bremseth vurderer en praktisk håndbok om tomtevalg, vann, solenergi og dyrking i middelhavsklima. Se bokideen og foreslått pris i en kort engelsk undersøkelse. Ingen bestilling eller betaling.</p>
+        </div>
+        <div className={styles.actions}>
+          <a href="https://books.freddybremseth.com/market-test?source=pinosoecolife" target="_blank" rel="noopener noreferrer">Delta i leserundersøkelsen <ArrowRight size={17} /></a>
+        </div>
+      </section>
       <Footer />
     </main>
   );
