@@ -120,7 +120,7 @@ function mergeMagazinePosts(rows: PublicWebsitePost[]) {
 export async function fetchPublishedPosts(destinationId: string): Promise<PublicWebsitePost[]> {
   const supabase = getSupabase();
   if (!supabase) {
-    return destinationId === "magasin" ? fallbackArticles.map(toFallbackPost) : [];
+    return destinationId === "magasin" ? mergeMagazinePosts([]) : [];
   }
 
   let query = supabase
@@ -140,7 +140,7 @@ export async function fetchPublishedPosts(destinationId: string): Promise<Public
 
   if (error) {
     console.warn("[PinosoEcoLife] Could not fetch website posts", error.message);
-    return destinationId === "magasin" ? fallbackArticles.map(toFallbackPost) : [];
+    return destinationId === "magasin" ? mergeMagazinePosts([]) : [];
   }
 
   const rows = (data || []) as unknown as PublicWebsitePost[];
