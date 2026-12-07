@@ -7,13 +7,27 @@ import { inlandEditorialImage } from "@/lib/inland-image-policy";
 
 const fallbackArticles = [...articles, ...ecoLifePhase2Articles, ...ecoLifePhase2bArticles];
 const PINOSO_BRAND_ID = "pinosoecolife";
-const FEATURED_INLAND_IMAGE = "/assets/hero-pinoso-dream.jpg";
+const GENERIC_MAGAZINE_IMAGES = new Set([
+  "/assets/areas.jpg",
+  "/assets/hero-pinoso-dream.jpg",
+  "/assets/process.jpg",
+]);
 
-// This article was published with a coastal image whose URL contains no coastal keywords.
-// Use the approved inland brand image consistently in magazine cards, article hero and OG tags.
+// A dedicated article image is a fallback, not an override of a new CMS image.
 function editorialImageForPost(slug: string, imageUrl: string | null | undefined): string {
-  if (slug === "10000-m2-hva-gjor-du-med-plassen") return FEATURED_INLAND_IMAGE;
-  return inlandEditorialImage(imageUrl);
+  const curated = fallbackArticles.find((article) => article.slug === slug)?.image;
+  const incoming = imageUrl?.trim();
+  const safeIncoming = inlandEditorialImage(incoming);
+  const hasDedicatedCurated = curated && !GENERIC_MAGAZINE_IMAGES.has(curated);
+  if (hasDedicatedCurated && (!incoming || GENERIC_MAGAZINE_IMAGES.has(safeIncoming))) {
+    return inlandEditorialImage(curated);
+  }
+  // Existing exception: a previously published coastal image cannot be detected
+  // from its opaque URL. Preserve the existing safeguard until a dedicated asset is available.
+  if (slug === "10000-m2-hva-gjor-du-med-plassen" && !hasDedicatedCurated) {
+    return "/assets/hero-pinoso-dream.jpg";
+  }
+  return safeIncoming;
 }
 
 const MAGAZINE_DESTINATIONS = ["magasin", "artikler", "boligartikler", "guider"];
@@ -179,7 +193,7 @@ export async function fetchPublishedPost(destinationId: string, slug: string): P
 
   if (data) {
     const post = data as unknown as PublicWebsitePost;
-    return { ...post, image_url: inlandEditorialImage(post.image_url) };
+    return { ...post, image_url: destinationId === "magasin" ? editorialImageForPost(post.slug, post.image_url) : inlandEditorialImage(post.image_url) };
   }
   const fallback = fallbackArticles.find((article) => article.slug === slug);
   return fallback ? toFallbackPost(fallback) : null;
