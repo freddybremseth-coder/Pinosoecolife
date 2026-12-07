@@ -28,6 +28,21 @@ export const areas = [
 
 export const articles: EditorialArticle[] = [
   {
+  "slug": "skreddersy-boligen-for-byggestart",
+  "title": "Ditt hus, dine valg – friheten til å skreddersy boligen før byggestart",
+  "excerpt": "Med de fleste boligmodellene våre kan du planlegge rom, vinduer, materialer og tekniske løsninger sammen med arkitekten før byggingen starter. Det gir deg større frihet og bedre oversikt over kostnadene.",
+  "date": "2026-12-07",
+  "tags": [
+    "Nybygg",
+    "Arkitekt",
+    "Boligtilpasning",
+    "Innlandet",
+    "Byggeprosess"
+  ],
+  "image": "/assets/process.jpg",
+  "markdown": "# Ditt hus, dine valg – friheten til å skreddersy boligen før byggestart\n\nEt nytt hus skal passe livet ditt – ikke omvendt. Når du velger en boligmodell gjennom Pinoso Eco Life, kan de fleste modellene danne utgangspunkt for en individuell planlegging sammen med arkitekten.\n\n## En boligmodell er et utgangspunkt\n\nKanskje trenger du et ekstra soverom, et større kjøkken, et hjemmekontor eller et vaskerom med direkte adgang utenfra. Kanskje ønsker du færre rom, større oppholdsarealer eller vinduer som åpner huset mot utsikten.\n\nArkitekten kan vurdere slike endringer i eksisterende tegninger. Mulighetene avhenger av konstruksjonen, tomten, reguleringen og utbyggerens vilkår. Endringer i bærende konstruksjoner eller byggets størrelse krever særskilt vurdering.\n\n## Materialer og tekniske løsninger\n\nFør byggestart kan du diskutere gulv, kjøkken, bad, vinduer, elektriske punkter, belysning, isolasjon, oppvarming og andre detaljer. Solenergi, skygge og orientering kan også vurderes i sammenheng med tomten.\n\nGulvvarme er et godt eksempel. Hvis den planlegges fra starten, kan gulvoppbygning, isolasjon og tekniske installasjoner tilpasses systemet. Dersom et gulv allerede er lagt, kan ettermontering innebære at det må fjernes eller pigges opp. En høyere gulvoppbygning kan også kreve tilpasning av dører, terskler og enkelte installasjoner. Omfanget varierer med valgt løsning.\n\n## Forskjellen fra et ferdig prosjektert boligfelt\n\nVed mange nybyggprosjekter langs kysten er romfordeling, fasade og tekniske løsninger fastlagt før kjøperen kommer inn. Tidlig i prosjektet kan det finnes tilvalg, men når byggingen har kommet langt, blir mulighetene ofte færre og endringer dyrere. Det finnes naturligvis også fleksible prosjekter ved kysten.\n\nI innlandet kan individuell planlegging av huset og plasseringen på tomten gi større handlingsrom, særlig når beslutningene tas før arbeidet begynner.\n\n## Fra idé til avtalt pris\n\n1. Velg en boligmodell og en aktuell tomt.\n2. Beskriv behovene dine og ønskede endringer.\n3. Arkitekten vurderer gjennomførbarhet og utarbeider reviderte tegninger.\n4. Utbyggeren utarbeider et oppdatert prisoverslag med avtalte materialer og løsninger.\n5. Tegninger, leveransebeskrivelse, pris og vilkår avklares og signeres før byggestart. Eventuelle senere endringer avtales skriftlig med pris- og tidskonsekvenser.\n\nBe om at inkluderte og ikke inkluderte kostnader fremgår tydelig. Endelig pris og byggestart avhenger blant annet av tomteforhold, nødvendige tillatelser og den konkrete kontrakten.\n\n## Planlegg for hverdagen din\n\nEt hus i innlandet kan bli et hjem der kjøkkenhagen, terrassen, verkstedet og utsikten er en naturlig del av hverdagen. Derfor er det verdifullt å planlegge både huset og omgivelsene samlet.\n\nFortell oss hvordan du ønsker å bo. Vi hjelper deg med å undersøke aktuelle modeller og hvilke tilpasninger som kan vurderes før du forplikter deg.\n\n[Se aktuelle boliger](/eiendommer) · [Se aktuelle tomter](/tomter) · [Les om kjøpsprosessen](/kjopsprosessen)"
+},
+  {
     slug: "10000-m2-hva-gjor-du-med-plassen",
     title: "10 000 m² – hva gjør du egentlig med all den plassen?",
     excerpt:
