@@ -6,6 +6,9 @@ import { fetchPublishedPosts } from "@/lib/website-content";
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
 import styles from "../ecolife-editorial.module.css";
 
+// Refresh the magazine listing rather than serving an old static snapshot.
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Eco Life-magasin | Livet i innlandet",
   description:
