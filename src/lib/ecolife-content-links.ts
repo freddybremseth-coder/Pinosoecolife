@@ -1,4 +1,5 @@
 const articleAreaLinks: Record<string, string[]> = {
+  "regenerativt-jordbruk": ["pinoso", "aspe", "biar", "la-romana"],
   "10000-m2-hva-gjor-du-med-plassen": ["pinoso", "la-romana", "hondon-dalene", "hondon-de-las-nieves", "biar"],
   "et-annet-tempo-vanlig-tirsdag-innlandet": ["pinoso", "monovar", "biar", "villena", "castalla", "banyeres-de-mariola"],
   "fra-supermarked-til-egen-hage": ["pinoso", "la-romana", "monovar", "jumilla"],
@@ -16,6 +17,7 @@ const articleAreaLinks: Record<string, string[]> = {
 // Curated topical links between inspirational magazine stories and practical
 // self-sufficiency guides. Never link by matching random keywords alone.
 const articleGuideLinks: Record<string, string[]> = {
+  "regenerativt-jordbruk": ["regenerativt-jordbruk", "dyr-og-smabruk", "vann"],
   "10000-m2-hva-gjor-du-med-plassen": ["eksempel-10000m2", "planlegg-tomten", "dyrk-egen-mat"],
   "fra-supermarked-til-egen-hage": ["dyrk-egen-mat", "regenerativt-jordbruk", "vann"],
   "ferske-egg-frukttraer-mer-selvberget-liv": ["dyr-og-smabruk", "dyrk-egen-mat", "aret-pa-fincaen"],
