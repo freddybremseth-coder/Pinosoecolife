@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="title desc">
+<title id="title">Slik bidrar hønene til å regenerere jorden</title><desc id="desc">Fire trinn i rotasjon: hønene arbeider, jorden hviler, ny vegetasjon vokser, og arealet er klart når det har hentet seg inn.</desc>
+<defs><g id="grass" stroke="#68894f" stroke-width="8" stroke-linecap="round" fill="none"><path d="M0 0l11 30 18-43"/></g><g id="hen"><ellipse rx="25" ry="17" fill="#fff5da"/><circle cx="21" cy="-14" r="13" fill="#fff5da"/><path d="M16-26l12-12 5 15" fill="#a14d37"/></g><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M2 2l8 4-8 4" fill="none" stroke="#78945b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1600" height="1200" fill="#172019"/>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#284329">
+<text x="800" y="156" font-size="44" font-weight="700" fill="#f3f5e9">Slik regenererer hønene jorden</text>
+<rect x="150" y="230" width="610" height="330" rx="32" fill="#c6d6a5"/><rect x="840" y="230" width="610" height="330" rx="32" fill="#e1e9ca"/><rect x="840" y="640" width="610" height="330" rx="32" fill="#bfd6a0"/><rect x="150" y="640" width="610" height="330" rx="32" fill="#a5c58b"/>
+<g font-size="36" font-weight="700"><text x="455" y="290">1. Hønene arbeider</text><text x="1145" y="310">2. Jorden hviler</text><text x="1145" y="712">3. Ny vegetasjon</text><text x="455" y="712">4. Gjenoppbygget areal</text></g>
+<g font-size="29"><text x="1145" y="365">Næringsstoffer omsettes</text><text x="1145" y="766">Røttene bygger jord</text><text x="455" y="766">Klar for neste syklus</text></g>
+<g><path d="M240 385l108-78 108 78z" fill="#9c674b"/><rect x="262" y="385" width="172" height="108" fill="#ba966a"/><rect x="329" y="415" width="53" height="78" fill="#655039"/><circle cx="280" cy="500" r="22" fill="#48483c"/><circle cx="416" cy="500" r="22" fill="#48483c"/><use href="#hen" x="540" y="386"/><use href="#hen" x="636" y="446"/><use href="#hen" x="552" y="499"/></g>
+<g><use href="#grass" x="190" y="494"/><use href="#grass" x="466" y="504"/><use href="#grass" x="692" y="494"/><use href="#grass" x="210" y="875"/><use href="#grass" x="900" y="875"/><use href="#grass" x="301" y="875"/><use href="#grass" x="991" y="875"/><use href="#grass" x="392" y="875"/><use href="#grass" x="1082" y="875"/><use href="#grass" x="483" y="875"/><use href="#grass" x="1173" y="875"/><use href="#grass" x="574" y="875"/><use href="#grass" x="1264" y="875"/><use href="#grass" x="665" y="875"/><use href="#grass" x="1355" y="875"/></g>
+<g stroke="#78945b" stroke-width="6" stroke-linecap="round" marker-end="url(#arrow)"><path d="M775 395h50"/><path d="M1145 575v50"/><path d="M825 805h-50"/><path d="M455 625v-50"/></g>
+<text x="800" y="1050" font-size="27" fill="#f3f5e9">Flytt hønene før plantedekket skades. La hvert område hente seg inn.</text>
+<text x="800" y="1093" font-size="23" fill="#c6d6a5">Pinoso Eco Life · Regenerativt jordbruk</text>
+</g></svg>
