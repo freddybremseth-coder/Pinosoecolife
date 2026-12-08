@@ -1,3 +1,4 @@
+import { AnalyticsPageEvent } from "@/components/AnalyticsPageEvent";
 import type { Metadata } from "next";
 import { Footer } from "@/components/Footer";
 import { PropertyCard } from "@/components/PropertyCard";
@@ -104,6 +105,7 @@ export default async function PropertiesPage({
   return (
     <main>
       <SiteHeader />
+      {["q","type","region","area","minPrice","maxPrice","bedrooms","bathrooms","lifestyle"].some(key => Boolean(params[key as keyof typeof params])) && <AnalyticsPageEvent event="search_properties" category="property" />}
 
       <section className={styles.hero}>
         <div className={styles.heroInner}>
