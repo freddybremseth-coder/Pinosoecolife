@@ -3,15 +3,17 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
 import { SocialFeed } from "@/components/SocialFeed";
+import styles from "./social.module.css";
 export const metadata: Metadata = { title:"Livet på landet", description:"Følg PinosoEcoLife og Doña Anna: bolig, gårdsliv, oliven og selvforsyning i det spanske innlandet.", alternates:{canonical:"/livet-pa-landet"} };
 export default async function Page({searchParams}:{searchParams:Promise<{source?:string}>}) {
   const {source} = await searchParams;
   const filter = source === "donaanna" || source === "pinosoecolife" ? source : undefined;
-  return <main><SiteHeader/><section style={{maxWidth:1000,margin:"auto",padding:"64px 24px 24px"}}>
-    <h1>Livet på landet i Spania</h1><p>Følg boliger, olivengården og en mer selvforsynt hverdag.</p>
-    <nav aria-label="Filtrer innlegg" style={{display:"flex",gap:20,flexWrap:"wrap"}}>
+  return <main><SiteHeader/><section className={styles.hero}><div className={styles.inner}>
+    <p className={styles.eyebrow}>PinosoEcoLife × Doña Anna</p>
+    <h1>Livet på landet i Spania</h1><p className={styles.lead}>To merkevarer. Én lidenskap for livet i innlandet. Følg boligprosjektene, olivengården og en mer selvforsynt hverdag.</p>
+    </div></section><nav aria-label="Filtrer innlegg" className={styles.filters}>
     <Link href="/livet-pa-landet" aria-current={!filter?"page":undefined}>Alle innlegg</Link>
     <Link href="?source=pinosoecolife" aria-current={filter==="pinosoecolife"?"page":undefined}>PinosoEcoLife</Link>
-    <Link href="?source=donaanna" aria-current={filter==="donaanna"?"page":undefined}>Doña Anna</Link></nav></section>
-    <SocialFeed source={filter}/><Footer/></main>;
+    <Link href="?source=donaanna" aria-current={filter==="donaanna"?"page":undefined}>Doña Anna</Link></nav>
+    <SocialFeed source={filter}/><section className={styles.related}><h2>Utforsk mer av livet i innlandet</h2><Link href="/livet-i-innlandet">Livet i innlandet</Link><Link href="/selvforsynt-liv">Selvforsynt liv</Link><a href="https://www.donaanna.com/">Besøk Doña Anna</a></section><Footer/></main>;
 }
