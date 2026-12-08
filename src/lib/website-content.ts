@@ -4,30 +4,13 @@ import { articles } from "@/lib/content";
 import { ecoLifePhase2Articles } from "@/lib/ecolife-phase2";
 import { ecoLifePhase2bArticles } from "@/lib/ecolife-phase2b";
 import { inlandEditorialImage } from "@/lib/inland-image-policy";
+import { resolveMagazineImage } from "@/lib/magazine-image-policy";
 
 const fallbackArticles = [...articles, ...ecoLifePhase2Articles, ...ecoLifePhase2bArticles];
 const PINOSO_BRAND_ID = "pinosoecolife";
-const GENERIC_MAGAZINE_IMAGES = new Set([
-  "/assets/areas.jpg",
-  "/assets/hero-pinoso-dream.jpg",
-  "/assets/process.jpg",
-]);
-
-// A dedicated article image is a fallback, not an override of a new CMS image.
 function editorialImageForPost(slug: string, imageUrl: string | null | undefined): string {
   const curated = fallbackArticles.find((article) => article.slug === slug)?.image;
-  const incoming = imageUrl?.trim();
-  const safeIncoming = inlandEditorialImage(incoming);
-  const hasDedicatedCurated = curated && !GENERIC_MAGAZINE_IMAGES.has(curated);
-  if (hasDedicatedCurated && (!incoming || GENERIC_MAGAZINE_IMAGES.has(safeIncoming))) {
-    return inlandEditorialImage(curated);
-  }
-  // Existing exception: a previously published coastal image cannot be detected
-  // from its opaque URL. Preserve the existing safeguard until a dedicated asset is available.
-  if (slug === "10000-m2-hva-gjor-du-med-plassen" && !hasDedicatedCurated) {
-    return "/assets/hero-pinoso-dream.jpg";
-  }
-  return safeIncoming;
+  return resolveMagazineImage(slug, imageUrl, curated);
 }
 
 const MAGAZINE_DESTINATIONS = ["magasin", "artikler", "boligartikler", "guider"];
