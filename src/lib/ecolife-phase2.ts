@@ -70,7 +70,7 @@ Hvis aktivt hverdagsliv er viktig, bør det inn i områdevalget tidlig.
       "Mindre steder kan gi en annen form for tilhørighet: de samme ansiktene, de samme butikkene og relasjoner som bygges litt etter litt.",
     date: "2026-09-16",
     tags: ["Eco Life", "Landsbyliv", "Fellesskap", "Hverdagsliv"],
-    image: "/assets/hero-pinoso-dream.jpg",
+    image: "/assets/magasin/landsbyliv-monovar.webp",
     markdown: `# Når naboen blir mer enn personen bak neste vegg
 
 En av de største forskjellene mellom ferie og hverdagsliv er hvor lang tid du blir på samme sted.
