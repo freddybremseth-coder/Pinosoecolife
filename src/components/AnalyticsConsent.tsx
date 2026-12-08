@@ -4,10 +4,17 @@ import { useEffect, useState } from "react";
 
 type Choice = "granted" | "denied";
 const KEY = "pinoso:analytics-consent:v1";
-type AnalyticsWindow = Window & { dataLayer?: unknown[] };
+type AnalyticsWindow = Window & { dataLayer?: unknown[]; pinosoAnalyticsGranted?: boolean };
+
+export function trackAnalytics(event: "generate_lead" | "view_property" | "view_article" | "compare_property" | "whatsapp_click", category?: string) {
+  const w = window as AnalyticsWindow;
+  if (!w.pinosoAnalyticsGranted) return;
+  w.dataLayer?.push({ event, ...(category ? { content_category: category } : {}) });
+}
 
 function apply(choice: Choice) {
   const w = window as AnalyticsWindow;
+  w.pinosoAnalyticsGranted = choice === "granted";
   w.dataLayer = w.dataLayer || [];
   function gtag(..._args: unknown[]) { w.dataLayer!.push(arguments); }
   gtag("consent", "update", {
@@ -54,6 +61,19 @@ export function AnalyticsConsent() {
       window.location.reload();
     }
   }
+  useEffect(() => {
+    if (choice !== "granted") return;
+    function click(event: MouseEvent) {
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!(link instanceof HTMLAnchorElement)) return;
+      try {
+        const url = new URL(link.href);
+        if (url.protocol === "https:" && ["wa.me", "api.whatsapp.com", "web.whatsapp.com"].includes(url.hostname)) trackAnalytics("whatsapp_click");
+      } catch {}
+    }
+    document.addEventListener("click", click, true);
+    return () => document.removeEventListener("click", click, true);
+  }, [choice]);
   return (
     <div style={{position:"fixed",bottom:16,left:16,zIndex:10000,maxWidth:"min(380px, calc(100vw - 32px))",fontSize:14}}>
       {open ? <section aria-label="Innstillinger for statistikk" style={{background:"#fff",color:"#20352b",padding:18,border:"1px solid #cbd5cf",borderRadius:12,boxShadow:"0 4px 24px #0002"}}>
