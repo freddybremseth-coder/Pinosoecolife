@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AnalyticsPageEvent } from "@/components/AnalyticsPageEvent";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -138,6 +139,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
   return (
     <main>
       <SiteHeader />
+      <AnalyticsPageEvent event="view_property" category="property" itemId={getPropertyRef(property)} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
