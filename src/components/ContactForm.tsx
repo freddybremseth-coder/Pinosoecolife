@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackAnalytics } from "./AnalyticsConsent";
 import { Send } from "lucide-react";
 import { ecoLifeAreas } from "@/lib/ecolife-areas";
 
@@ -69,6 +70,7 @@ export function ContactForm({
     });
 
     if (res.ok) {
+      trackAnalytics("generate_lead", isPropertyInquiry ? "property" : "general");
       setStatus("sent");
       form.reset();
     } else {
