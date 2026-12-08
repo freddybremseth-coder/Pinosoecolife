@@ -11,6 +11,7 @@ import { getArticleAreaSlugs, getArticleGuideSlugs, getRelatedArticleSlugs } fro
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
 import { getEcoLifeArea } from "@/lib/ecolife-areas";
 import { fetchPublishedPost, fetchPublishedPosts } from "@/lib/website-content";
+import { magazineImageAlt } from "@/lib/magazine-image-alt";
 import styles from "../../ecolife-editorial.module.css";
 
 function formatDate(value?: string | null) {
@@ -63,7 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       locale: "nb_NO",
       type: "article",
       publishedTime,
-      images: [{ url: image, alt: post.title }],
+      images: [{ url: image, alt: magazineImageAlt(image, post.title) }],
     },
     twitter: {
       card: "summary_large_image",
@@ -155,7 +156,7 @@ export default async function MagazineArticlePage({ params }: { params: Promise<
       />
 
       <section className={styles.articleHero}>
-        <img className={styles.heroMedia} src={heroImage} alt={`${post.title} – Pinoso Eco Life`} />
+        <img className={styles.heroMedia} src={heroImage} alt={magazineImageAlt(heroImage, post.title)} />
         <div className={styles.articleHeroContent}>
           <p className={styles.heroEyebrow}>Livet i innlandet · Eco Life-magasin</p>
           <h1 className={styles.articleTitle}>{post.title}</h1>
