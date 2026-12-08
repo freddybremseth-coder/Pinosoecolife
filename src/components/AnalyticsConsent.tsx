@@ -6,10 +6,12 @@ type Choice = "granted" | "denied";
 const KEY = "pinoso:analytics-consent:v1";
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; pinosoAnalyticsGranted?: boolean };
 
-export function trackAnalytics(event: "generate_lead" | "view_property" | "view_article" | "compare_property" | "whatsapp_click", category?: string) {
+export type AnalyticsEvent = "generate_lead" | "view_property" | "view_article" | "compare_property" | "whatsapp_click" | "view_plot_list" | "view_plot" | "search_plots" | "search_properties";
+
+export function trackAnalytics(event: AnalyticsEvent, category?: string, itemId?: string) {
   const w = window as AnalyticsWindow;
   if (!w.pinosoAnalyticsGranted) return;
-  w.dataLayer?.push({ event, ...(category ? { content_category: category } : {}) });
+  w.dataLayer?.push({ event, ...(category ? { content_category: category } : {}), ...(itemId ? { item_id: itemId } : {}) });
 }
 
 function apply(choice: Choice) {
@@ -31,6 +33,7 @@ function apply(choice: Choice) {
     script.src = "https://www.googletagmanager.com/gtm.js?id=GTM-PZVDJWPR";
     document.head.appendChild(script);
   }
+  window.dispatchEvent(new Event("pinoso:analytics-consent"));
 }
 
 export function AnalyticsConsent() {
