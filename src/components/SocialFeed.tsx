@@ -1,18 +1,21 @@
 import Link from "next/link";
 type Post = { id: string; brand: string; title: string; text: string; publishedAt: string; images: string[]; permalink: string | null; platforms: string[] };
-export async function SocialFeed({ source, limit = 24 }: { source?: string; limit?: number }) {
+export async function SocialFeed({ source, limit = 24, page = 1 }: { source?: string; limit?: number; page?: number }) {
   let items: Post[] = [];
   let unavailable = false;
+  let hasMore = false;
   try {
     const url = new URL("https://realtyflow.chatgenius.pro/api/public/social-feed");
     url.searchParams.set("site","pinosoecolife");
     url.searchParams.set("limit",String(limit));
+    url.searchParams.set("page",String(page));
     if (source) url.searchParams.set("source",source);
     const response = await fetch(url,{ cache: "no-store", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12000) });
     if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error("Feed HTTP " + response.status);
     const result = await response.json();
     if (!Array.isArray(result.items)) throw new Error("Invalid feed");
     items = result.items;
+    hasMore = result.hasMore === true;
   } catch (error) { console.warn("[SocialFeed] upstream unavailable", error instanceof Error ? error.message : "unknown"); unavailable = true; }
   return <section aria-label="Siste innlegg" style={{maxWidth:1200,margin:"auto",padding:"32px 24px"}}>
     <h2>Siste fra PinosoEcoLife og Doña Anna</h2>
@@ -25,6 +28,10 @@ export async function SocialFeed({ source, limit = 24 }: { source?: string; limi
         {post.permalink && <a href={post.permalink} target="_blank" rel="noopener noreferrer">Se originalinnlegget</a>}
       </details></article>; })}
     </div>}
+    {limit > 3 && !unavailable && <nav aria-label="Bla i innlegg" style={{display:"flex",gap:24,justifyContent:"center",marginTop:32}}>
+      {page > 1 && <Link href={"/livet-pa-landet?"+new URLSearchParams({...source?{source}:{},page:String(page-1)}).toString()}>← Nyere innlegg</Link>}
+      {hasMore && <Link href={"/livet-pa-landet?"+new URLSearchParams({...source?{source}:{},page:String(page+1)}).toString()}>Vis flere innlegg →</Link>}
+    </nav>}
     {limit <= 3 && <Link href="/livet-pa-landet">Se alle innlegg →</Link>}
   </section>;
 }
