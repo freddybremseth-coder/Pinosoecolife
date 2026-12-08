@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { fetchPublishedPosts } from "@/lib/website-content";
+import { magazineImageAlt } from "@/lib/magazine-image-alt";
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
 import styles from "../ecolife-editorial.module.css";
 
@@ -80,7 +81,7 @@ export default async function MagazinePage() {
             className={styles.featureMedia}
             style={{ backgroundImage: `url(${featured.image_url || "/assets/hero-pinoso-dream.jpg"})` }}
             role="img"
-            aria-label={featured.title}
+            aria-label={magazineImageAlt(featured.image_url, featured.title)}
           />
           <div className={styles.featureContent}>
             <span className={styles.cardEyebrow}>{formatDate(featured.published_at || featured.created_at)}</span>
@@ -100,7 +101,7 @@ export default async function MagazinePage() {
               <img
                 className={styles.magazineThumb}
                 src={article.image_url || "/assets/hero-pinoso-dream.jpg"}
-                alt=""
+                alt={magazineImageAlt(article.image_url, "")}
                 loading="lazy"
               />
               <div className={styles.magazineCardBody}>
