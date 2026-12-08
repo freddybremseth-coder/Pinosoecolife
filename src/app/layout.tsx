@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Newsreader } from "next/font/google";
 import Script from "next/script";
+import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import { CompareProvider } from "@/components/CompareProperties";
 import { PinosoChatbot } from "@/components/PinosoChatbot";
 import { SearchDiscoveryTracker } from "@/components/SearchDiscoveryTracker";
@@ -118,12 +119,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="no" className={`${manrope.variable} ${newsreader.variable}`}>
       <body>
-        <Script id="google-tag-manager" strategy="afterInteractive">
+        <Script id="analytics-consent-default" strategy="beforeInteractive">
           {`window.dataLayer = window.dataLayer || [];
           function gtag(){window.dataLayer.push(arguments);}
-          gtag("consent", "default", {analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","GTM-PZVDJWPR");`}
+          gtag("consent", "default", {analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});`}
         </Script>
+        <AnalyticsConsent />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(entityGraph) }}

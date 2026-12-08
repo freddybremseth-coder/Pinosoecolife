@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { trackAnalytics } from "./AnalyticsConsent";
 import "leaflet/dist/leaflet.css";
 import type { LandPlot } from "@/lib/realtyflow";
 import { identifyPlot } from "@/lib/planning/plot-identity";
@@ -265,7 +266,7 @@ export function PlotsMap({ plots }: { plots: LandPlot[] }) {
           fillOpacity: 0.95,
         }).addTo(map);
         plotMarkersRef.current.set(plotKey(plot), marker);
-        marker.on("click", () => togglePlot(plotKey(plot)));
+        marker.on("click", () => { trackAnalytics("view_plot", "plot"); togglePlot(plotKey(plot)); });
 
         const catastroRef = getCatastroRef(plot);
         const polygon = getPolygon(plot);
@@ -385,7 +386,7 @@ export function PlotsMap({ plots }: { plots: LandPlot[] }) {
             <label key={plotKey(plot)}>
               <input type="checkbox" checked={selectedKeys.includes(plotKey(plot))} disabled={selectedKeys.length >= 8 && !selectedKeys.includes(plotKey(plot))} onChange={() => togglePlot(plotKey(plot))} />
               <span>{plotRef(plot)} · {identifyPlot(plot).municipality || plot.municipality || plot.location || "Spania"} · {formatEuro(plot.price)} · {Number(plot.area || 0).toLocaleString("nb-NO")} m²</span>
-              <button type="button" className="plot-focus-button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); focusPlot(plot); }} aria-label={`Vis ${plotRef(plot)} på kartet`}>Kart</button>
+              <button type="button" className="plot-focus-button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); trackAnalytics("view_plot", "plot"); focusPlot(plot); }} aria-label={`Vis ${plotRef(plot)} på kartet`}>Kart</button>
               
             </label>
           ))}

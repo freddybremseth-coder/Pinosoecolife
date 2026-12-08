@@ -1,3 +1,4 @@
+import { AnalyticsPageEvent } from "@/components/AnalyticsPageEvent";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
@@ -293,6 +294,8 @@ export default async function PlotsPage({
   return (
     <main>
       <SiteHeader />
+      <AnalyticsPageEvent event="view_plot_list" category="plot" />
+      {Boolean(q || minArea || maxPrice || zoning || polygon || parcel) && <AnalyticsPageEvent event="search_plots" category="plot" />}
 
       <section className={styles.hero}>
         <div className={styles.heroInner}>

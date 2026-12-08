@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AnalyticsPageEvent } from "@/components/AnalyticsPageEvent";
 import { ArrowLeft, ArrowRight, Calendar } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -149,6 +150,7 @@ export default async function MagazineArticlePage({ params }: { params: Promise<
   return (
     <main>
       <SiteHeader />
+      <AnalyticsPageEvent event="view_article" category="article" itemId={post.slug} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
