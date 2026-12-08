@@ -8,12 +8,12 @@ export async function SocialFeed({ source, limit = 24 }: { source?: string; limi
     url.searchParams.set("site","pinosoecolife");
     url.searchParams.set("limit",String(limit));
     if (source) url.searchParams.set("source",source);
-    const response = await fetch(url,{ next: { revalidate: 1800 }, signal: AbortSignal.timeout(6000) });
-    if (!response.ok) throw new Error("Feed unavailable");
+    const response = await fetch(url,{ cache: "no-store", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12000) });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error("Feed HTTP " + response.status);
     const result = await response.json();
     if (!Array.isArray(result.items)) throw new Error("Invalid feed");
     items = result.items;
-  } catch { unavailable = true; }
+  } catch (error) { console.warn("[SocialFeed] upstream unavailable", error instanceof Error ? error.message : "unknown"); unavailable = true; }
   return <section aria-label="Siste innlegg" style={{maxWidth:1200,margin:"auto",padding:"32px 24px"}}>
     <h2>Siste fra PinosoEcoLife og Doña Anna</h2>
     {unavailable ? <p>Innleggene er midlertidig utilgjengelige.</p> : items.length === 0 ? <p>Her vises nye innlegg når de er klare.</p> : <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:24}}>
