@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { trackAnalytics } from "./AnalyticsConsent";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { compareUrl } from "@/lib/property-comparison";
 import styles from "./CompareProperties.module.css";
@@ -79,7 +80,7 @@ export function CompareProvider({ children }: { children: ReactNode }) {
               ))}
             </div>
             {selected.length >= 2 ? (
-              <Link href={compareUrl(selected)} className={styles.compareLink}>Sammenlign nå →</Link>
+              <Link href={compareUrl(selected)} className={styles.compareLink} onClick={() => trackAnalytics("compare_property")}>Sammenlign nå →</Link>
             ) : (
               <span className={styles.disabledLink}>Velg 2–4 boliger</span>
             )}
