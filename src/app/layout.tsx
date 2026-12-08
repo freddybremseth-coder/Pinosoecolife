@@ -130,12 +130,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(entityGraph) }}
         />
         <CompareProvider>{children}</CompareProvider>
-        <Script
-          src="https://appointment.chatgenius.pro/embed.js"
-          strategy="lazyOnload"
-          data-brand="pinoso"
-          data-config-url="https://realtyflow.chatgenius.pro/api/public/booking-config?brand_id=pinosoecolife"
-        />
+
         <PinosoChatbot />
         <SearchDiscoveryTracker />
       </body>
