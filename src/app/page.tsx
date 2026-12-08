@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowRight, Check, Grape, Leaf, MapPinned, Sprout, SunMedium } from "lucide-react";
 import { BuyerMatchQuiz } from "@/components/BuyerMatchQuiz";
+import { SocialFeed } from "@/components/SocialFeed";
 import { Footer } from "@/components/Footer";
 import { PropertyCard } from "@/components/PropertyCard";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -300,6 +301,7 @@ export default async function Home() {
         </div>
       </section>
 
+      <SocialFeed limit={3} />
       <Footer />
     </main>
   );

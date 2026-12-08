@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/kjopsprosessen",
     "/om-freddy",
     "/magasin",
+    "/livet-pa-landet",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     changeFrequency:

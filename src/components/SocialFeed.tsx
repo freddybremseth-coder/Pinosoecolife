@@ -1,0 +1,30 @@
+import Link from "next/link";
+type Post = { id: string; brand: string; title: string; text: string; publishedAt: string; images: string[]; permalink: string | null; platforms: string[] };
+export async function SocialFeed({ source, limit = 24 }: { source?: string; limit?: number }) {
+  let items: Post[] = [];
+  let unavailable = false;
+  try {
+    const url = new URL("https://realtyflow.chatgenius.pro/api/public/social-feed");
+    url.searchParams.set("site","pinosoecolife");
+    url.searchParams.set("limit",String(limit));
+    if (source) url.searchParams.set("source",source);
+    const response = await fetch(url,{ next: { revalidate: 1800 }, signal: AbortSignal.timeout(6000) });
+    if (!response.ok) throw new Error("Feed unavailable");
+    const result = await response.json();
+    if (!Array.isArray(result.items)) throw new Error("Invalid feed");
+    items = result.items;
+  } catch { unavailable = true; }
+  return <section aria-label="Siste innlegg" style={{maxWidth:1200,margin:"auto",padding:"32px 24px"}}>
+    <h2>Siste fra PinosoEcoLife og Doña Anna</h2>
+    {unavailable ? <p>Innleggene er midlertidig utilgjengelige.</p> : items.length === 0 ? <p>Her vises nye innlegg når de er klare.</p> : <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:24}}>
+      {items.map(post => <article key={post.id} style={{border:"1px solid #d5d9ce",borderRadius:12,overflow:"hidden",padding:16}}>
+        {post.images?.map((image,i) => <img key={i} src={image} alt={post.title || "Bilde fra innlegget"} loading="lazy" referrerPolicy="no-referrer" style={{width:"100%",maxHeight:280,objectFit:"cover",borderRadius:8}} />)}
+        <p><strong>{post.brand === "donaanna" ? "Doña Anna" : "PinosoEcoLife"}</strong> · {new Date(post.publishedAt).toLocaleDateString("nb-NO")}</p>
+        {post.title && <h3>{post.title}</h3>}
+        <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{post.text}</p>
+        {post.permalink && <a href={post.permalink} target="_blank" rel="noopener noreferrer">Se originalinnlegget</a>}
+      </article>)}
+    </div>}
+    {limit <= 3 && <Link href="/livet-pa-landet">Se alle innlegg →</Link>}
+  </section>;
+}

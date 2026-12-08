@@ -14,6 +14,7 @@ const navLinks = [
   { href: "/tomter", label: "Tomter" },
   { href: "/kjopsprosessen", label: "Kjøpsprosess" },
   { href: "/magasin", label: "Magasin" },
+  { href: "/livet-pa-landet", label: "Livet på landet" },
 ];
 
 function isActivePath(pathname: string, href: string) {
