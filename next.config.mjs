@@ -9,11 +9,13 @@ const nextConfig = {
     const publicPaths = [
       "/", "/eiendommer/:path*", "/tomter/:path*", "/omrader/:path*",
       "/livet-i-innlandet/:path*", "/selvforsynt-liv/:path*", "/magasin/:path*",
-      "/kjopsprosessen", "/om-freddy", "/bolig-i-pinoso", "/nybygg-i-pinoso",
+      "/kjopsprosessen/:path*", "/om-freddy", "/bolig-i-pinoso", "/nybygg-i-pinoso",
       "/tomt-i-pinoso", "/bygge-hus-i-pinoso", "/bolig-i-alicante-innland",
       "/villa-med-stor-tomt-i-spania", "/sitemap.xml", "/robots.txt",
     ];
     return [
+      { source: "/bolig-i-pinoso", has: [{ type: "host", value: "pinosoecolife\\.com" }], destination: "https://www.pinosoecolife.com/kjopsprosessen/kjope-hus-i-spania", permanent: true },
+      { source: "/bolig-i-pinoso", destination: "/kjopsprosessen/kjope-hus-i-spania", permanent: true },
       ...publicPaths.map((source) => ({
         source,
         has: [{ type: "host", value: "pinosoecolife\\.com" }],
