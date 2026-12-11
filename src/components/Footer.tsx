@@ -34,9 +34,8 @@ export function Footer() {
           <nav className={styles.column} aria-label="Pinoso kjøpsguider">
             <span className={styles.columnTitle}>Pinoso-guider</span>
             <Link href="/kjopsprosessen/kjope-hus-i-spania">Kjøpe hus i Spania</Link>
-            <Link href="/nybygg-i-pinoso">Nybygg i Pinoso</Link>
             <Link href="/tomt-i-pinoso">Tomt i Pinoso</Link>
-            <Link href="/bygge-hus-i-pinoso">Bygge hus i Pinoso</Link>
+            <Link href="/kjopsprosessen/bygge-hus-i-spania">Bygge hus i Spania</Link>
             <Link href="/villa-med-stor-tomt-i-spania">Villa med stor tomt</Link>
           </nav>
 

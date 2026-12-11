@@ -174,7 +174,7 @@ export const seoLandingPages: SeoLandingPage[] = [
     ],
     related: [
       { label: "Tomt i Pinoso", href: "/tomt-i-pinoso" },
-      { label: "Bygge hus i Pinoso", href: "/bygge-hus-i-pinoso" },
+      { label: "Bygge hus i Pinoso", href: "/kjopsprosessen/bygge-hus-i-spania" },
       { label: "Aktuelle tomter", href: "/tomter?q=Pinoso" },
       { label: "Livet i Pinoso", href: "/livet-i-innlandet/pinoso" },
     ],
@@ -250,8 +250,8 @@ export const seoLandingPages: SeoLandingPage[] = [
     ],
     related: [
       { label: "Se aktuelle tomter", href: "/tomter?q=Pinoso" },
-      { label: "Nybygg i Pinoso", href: "/nybygg-i-pinoso" },
-      { label: "Bygge hus i Pinoso", href: "/bygge-hus-i-pinoso" },
+      { label: "Nybygg i Pinoso", href: "/kjopsprosessen/bygge-hus-i-spania" },
+      { label: "Bygge hus i Pinoso", href: "/kjopsprosessen/bygge-hus-i-spania" },
       { label: "Kjøpsprosessen", href: "/kjopsprosessen" },
     ],
     primaryCta: { label: "Se aktuelle tomter", href: "/tomter?q=Pinoso" },
@@ -324,7 +324,7 @@ export const seoLandingPages: SeoLandingPage[] = [
     ],
     related: [
       { label: "Tomt i Pinoso", href: "/tomt-i-pinoso" },
-      { label: "Nybygg i Pinoso", href: "/nybygg-i-pinoso" },
+      { label: "Nybygg i Pinoso", href: "/kjopsprosessen/bygge-hus-i-spania" },
       { label: "Aktuelle tomter", href: "/tomter?q=Pinoso" },
       { label: "Kjøpsprosessen", href: "/kjopsprosessen" },
     ],
