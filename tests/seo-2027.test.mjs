@@ -58,7 +58,19 @@ test("buying process and area hubs expose WebPage, breadcrumbs and update signal
   assert.match(process, /"@type": "WebPage"/);
   assert.match(process, /"@type": "ItemList"/);
   assert.match(process, /"@type": "BreadcrumbList"/);
-  assert.match(process, /dateModified: "2026-10-02"/);
+  // The buying hub is edited independently; require a real ISO calendar date, not the original launch date.
+  const modified = process.match(/dateModified: "(\d{4}-\d{2}-\d{2})"/);
+  assert.ok(modified, "buying process must expose an ISO dateModified");
+  const parsed = new Date(modified[1] + "T00:00:00Z");
+  assert.ok(Number.isFinite(parsed.getTime()), "dateModified must be a valid calendar date");
+  assert.equal(parsed.toISOString().slice(0, 10), modified[1]);
+  assert.match(process, /<Link href="\/">Forside<\/Link>/);
+  for (const slug of ["kjope-hus-i-spania", "bygge-hus-i-spania", "kjope-tomt-i-spania"]) {
+    assert.ok(process.includes('href: "/kjopsprosessen/' + slug + '"'), "missing buying guide " + slug);
+  }
+  assert.match(process, /href=\{guide\.href\}/);
+  assert.match(process, /href="#kontakt"/);
+  assert.match(process, /id="kontakt"/);
 
   const inland = read("src/app/livet-i-innlandet/page.tsx");
   assert.match(inland, /"@type": "CollectionPage"/);

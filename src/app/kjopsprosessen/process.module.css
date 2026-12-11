@@ -330,3 +330,42 @@
     border-radius: 18px;
   }
 }
+
+
+/* Commercial buying hub */
+.hub { text-align: left; }
+.hub .hero { text-align: left; }
+.hub .hero h1 { font-size: clamp(2.6rem, 5.5vw, 5.1rem); line-height: 1.06; }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 24px; font-size: .88rem; color: #fff; }
+.breadcrumb a { text-decoration: underline; text-underline-offset: 3px; }
+.heroCta, .actionCta { display: inline-flex; align-items: center; justify-content: flex-start; padding: 14px 22px; border-radius: 6px; font-weight: 700; line-height: 1.4; margin-top: 24px; text-align: left; max-width: 100%; }
+.heroCta { background: #f4efe3; color: #17231c; }
+.actionCta { background: #047857; color: white; }
+.heroCta:hover, .actionCta:hover { filter: brightness(.94); }
+.heroCta:focus-visible, .actionCta:focus-visible, .textLink:focus-visible, .breadcrumb a:focus-visible { outline: 3px solid #d6a64c; outline-offset: 4px; }
+.hub .section { padding: 64px 0; }
+.hub .section + .section { border-top: 1px solid var(--line); }
+.hub .sectionTitle { font-size: clamp(2rem, 3.8vw, 3.3rem); line-height: 1.12; }
+.hub .journey { margin-top: 32px; }
+.hub .stepBody h3, .hubCard h3 { margin: 0 0 12px; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.35; color: var(--ink, var(--text)); }
+.hub .stepBody p { font-size: 1.04rem; line-height: 1.75; }
+.hub .stepBody p + p { margin-top: 12px; }
+.textLink { text-decoration: underline; text-underline-offset: 3px; font-weight: 650; color: var(--gold-dark, #047857); overflow-wrap: anywhere; }
+.optionGrid, .guideGrid { display: grid; gap: 22px; margin-top: 30px; }
+.optionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.guideGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hubCard { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface, #fff); min-width: 0; text-align: left; }
+.hubCard p { margin: 0 0 16px; color: var(--muted); line-height: 1.75; }
+.hubCard > a:last-child { margin-top: auto; }
+.hubCard .actionCta { margin-bottom: 0; }
+.benefits { color: var(--ink-soft, var(--text)); padding-left: 22px; line-height: 1.9; }
+.hub .contact { scroll-margin-top: 100px; }
+@media (max-width: 900px) { .guideGrid { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .hub .hero h1 { font-size: clamp(2.25rem, 9.5vw, 3.3rem); }
+  .hub .section { padding: 42px 0; }
+  .optionGrid { grid-template-columns: 1fr; }
+  .hubCard { padding: 22px; }
+  .hub .step { grid-template-columns: 1fr; gap: 0; }
+  .hub .stepNumber { display: none; }
+}
