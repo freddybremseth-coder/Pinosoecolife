@@ -14,6 +14,8 @@ const nextConfig = {
       "/villa-med-stor-tomt-i-spania", "/sitemap.xml", "/robots.txt",
     ];
     return [
+      { source: "/tomt-i-pinoso", has: [{ type: "host", value: "pinosoecolife\\.com" }], destination: "https://www.pinosoecolife.com/kjopsprosessen/kjope-tomt-i-spania", permanent: true },
+      { source: "/tomt-i-pinoso", destination: "/kjopsprosessen/kjope-tomt-i-spania", permanent: true },
       ...["/bygge-hus-i-pinoso", "/nybygg-i-pinoso"].flatMap((source) => [
         { source, has: [{ type: "host", value: "pinosoecolife\\.com" }], destination: "https://www.pinosoecolife.com/kjopsprosessen/bygge-hus-i-spania", permanent: true },
         { source, destination: "/kjopsprosessen/bygge-hus-i-spania", permanent: true },

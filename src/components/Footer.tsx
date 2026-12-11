@@ -31,10 +31,10 @@ export function Footer() {
             <Link href="/bolig-i-alicante-innland">Bolig i Alicante innland</Link>
           </nav>
 
-          <nav className={styles.column} aria-label="Pinoso kjøpsguider">
-            <span className={styles.columnTitle}>Pinoso-guider</span>
+          <nav className={styles.column} aria-label="Kjøpsguider">
+            <span className={styles.columnTitle}>Kjøpsguider</span>
             <Link href="/kjopsprosessen/kjope-hus-i-spania">Kjøpe hus i Spania</Link>
-            <Link href="/tomt-i-pinoso">Tomt i Pinoso</Link>
+            <Link href="/kjopsprosessen/kjope-tomt-i-spania">Kjøpe tomt i Spania</Link>
             <Link href="/kjopsprosessen/bygge-hus-i-spania">Bygge hus i Spania</Link>
             <Link href="/villa-med-stor-tomt-i-spania">Villa med stor tomt</Link>
           </nav>

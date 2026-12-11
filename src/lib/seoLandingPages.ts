@@ -173,7 +173,7 @@ export const seoLandingPages: SeoLandingPage[] = [
       },
     ],
     related: [
-      { label: "Tomt i Pinoso", href: "/tomt-i-pinoso" },
+      { label: "Tomt i Pinoso", href: "/kjopsprosessen/kjope-tomt-i-spania" },
       { label: "Bygge hus i Pinoso", href: "/kjopsprosessen/bygge-hus-i-spania" },
       { label: "Aktuelle tomter", href: "/tomter?q=Pinoso" },
       { label: "Livet i Pinoso", href: "/livet-i-innlandet/pinoso" },
@@ -323,7 +323,7 @@ export const seoLandingPages: SeoLandingPage[] = [
       },
     ],
     related: [
-      { label: "Tomt i Pinoso", href: "/tomt-i-pinoso" },
+      { label: "Tomt i Pinoso", href: "/kjopsprosessen/kjope-tomt-i-spania" },
       { label: "Nybygg i Pinoso", href: "/kjopsprosessen/bygge-hus-i-spania" },
       { label: "Aktuelle tomter", href: "/tomter?q=Pinoso" },
       { label: "Kjøpsprosessen", href: "/kjopsprosessen" },
