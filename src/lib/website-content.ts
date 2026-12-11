@@ -7,12 +7,31 @@ import { inlandEditorialImage } from "@/lib/inland-image-policy";
 
 const fallbackArticles = [...articles, ...ecoLifePhase2Articles, ...ecoLifePhase2bArticles];
 const PINOSO_BRAND_ID = "pinosoecolife";
-const FEATURED_INLAND_IMAGE = "/assets/hero-pinoso-dream.jpg";
+const curatedMagazineImages = new Map<string, string>([
+  ["10000-m2-hva-gjor-du-med-plassen", "/assets/magasin/10000-m2-hva-gjor-du-med-plassen.svg"],
+  ["et-annet-tempo-vanlig-tirsdag-innlandet", "/assets/magasin/et-annet-tempo-vanlig-tirsdag-innlandet.svg"],
+  ["fra-supermarked-til-egen-hage", "/assets/magasin/fra-supermarked-til-egen-hage.svg"],
+  ["ferske-egg-frukttraer-mer-selvberget-liv", "/assets/magasin/ferske-egg-frukttraer-mer-selvberget-liv.svg"],
+  ["sykkel-fra-ytterdoren-innlandet", "/assets/magasin/sykkel-fra-ytterdoren-innlandet.svg"],
+  ["naboen-mer-enn-personen-bak-veggen", "/assets/magasin/naboen-mer-enn-personen-bak-veggen.svg"],
+  ["du-kjoper-rommet-rundt-huset", "/assets/magasin/du-kjoper-rommet-rundt-huset.svg"],
+  ["fra-blank-tomt-til-eget-landskap", "/assets/magasin/fra-blank-tomt-til-eget-landskap.svg"],
+  ["egne-druer-og-lage-vin", "/assets/magasin/egne-druer-og-lage-vin.svg"],
+  ["nar-familien-kommer-pa-besok", "/assets/magasin/nar-familien-kommer-pa-besok.svg"],
+  ["privatliv-er-den-nye-luksusen", "/assets/magasin/privatliv-er-den-nye-luksusen.svg"],
+  ["10000-m2-i-praksis-for-du-bygger", "/assets/magasin/10000-m2-i-praksis-for-du-bygger.svg"],
+  ["kjop-nybygg-i-spania", "/assets/magasin/kjop-nybygg-i-spania.svg"],
+  ["trygg-kjopsprosess", "/assets/magasin/trygg-kjopsprosess.svg"],
+  ["costa-blanca-nord", "/assets/magasin/costa-blanca-nord.svg"],
+  ["tegn-huset-slik-du-vil-bo", "/assets/magasin/tegn-huset-slik-du-vil-bo.svg"],
+  ["regenerativt-jordbruk", "/assets/regenerativt-jordbruk-rotasjon.svg"],
+]);
 
 // This article was published with a coastal image whose URL contains no coastal keywords.
 // Use the approved inland brand image consistently in magazine cards, article hero and OG tags.
 function editorialImageForPost(slug: string, imageUrl: string | null | undefined): string {
-  if (slug === "10000-m2-hva-gjor-du-med-plassen") return FEATURED_INLAND_IMAGE;
+  const curated = curatedMagazineImages.get(slug);
+  if (curated) return curated;
   return inlandEditorialImage(imageUrl);
 }
 
@@ -179,7 +198,7 @@ export async function fetchPublishedPost(destinationId: string, slug: string): P
 
   if (data) {
     const post = data as unknown as PublicWebsitePost;
-    return { ...post, image_url: inlandEditorialImage(post.image_url) };
+    return { ...post, image_url: editorialImageForPost(post.slug, post.image_url) };
   }
   const fallback = fallbackArticles.find((article) => article.slug === slug);
   return fallback ? toFallbackPost(fallback) : null;
