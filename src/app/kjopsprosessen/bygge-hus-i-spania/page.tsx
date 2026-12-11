@@ -47,7 +47,7 @@ return <main><SiteHeader/><script type="application/ld+json" dangerouslySetInner
 <p>Før prosjektet går videre, må det avklares hva som kan bygges på den aktuelle tomten. En stor eiendom gir ikke nødvendigvis rett til å bygge et tilsvarende stort hus.</p>
 <p>Lokale planbestemmelser, tomtens regulering, avstandskrav og andre forhold kan påvirke boligens størrelse og plassering.</p>
 <p>Samtidig bør du etablere et helhetlig budsjett som inkluderer både tomt, bolig, infrastruktur og ønskede tilvalg.</p>
-<p>I vår guide til <Link href="/tomt-i-pinoso" style={{textDecoration:"underline"}}>kjøp av tomt i Spania</Link> går vi nærmere inn på hvilke forhold som bør undersøkes.</p>
+<p>I vår guide til <Link href="/kjopsprosessen/kjope-tomt-i-spania" style={{textDecoration:"underline"}}>kjøp av tomt i Spania</Link> går vi nærmere inn på hvilke forhold som bør undersøkes.</p>
 <h3>3. Velg boligmodell og tilpass huset</h3>
 <p>Når tomtens byggemuligheter er avklart, kan arbeidet med selve boligen begynne.</p>
 <p>Du kan ta utgangspunkt i en eksisterende boligmodell eller utvikle et mer individuelt prosjekt sammen med arkitekt og utbygger.</p>
