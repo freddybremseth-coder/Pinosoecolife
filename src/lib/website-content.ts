@@ -4,16 +4,13 @@ import { articles } from "@/lib/content";
 import { ecoLifePhase2Articles } from "@/lib/ecolife-phase2";
 import { ecoLifePhase2bArticles } from "@/lib/ecolife-phase2b";
 import { inlandEditorialImage } from "@/lib/inland-image-policy";
+import { resolveMagazineImage } from "@/lib/magazine-image-policy";
 
 const fallbackArticles = [...articles, ...ecoLifePhase2Articles, ...ecoLifePhase2bArticles];
 const PINOSO_BRAND_ID = "pinosoecolife";
-const FEATURED_INLAND_IMAGE = "/assets/hero-pinoso-dream.jpg";
-
-// This article was published with a coastal image whose URL contains no coastal keywords.
-// Use the approved inland brand image consistently in magazine cards, article hero and OG tags.
 function editorialImageForPost(slug: string, imageUrl: string | null | undefined): string {
-  if (slug === "10000-m2-hva-gjor-du-med-plassen") return FEATURED_INLAND_IMAGE;
-  return inlandEditorialImage(imageUrl);
+  const curated = fallbackArticles.find((article) => article.slug === slug)?.image;
+  return resolveMagazineImage(slug, imageUrl, curated);
 }
 
 const MAGAZINE_DESTINATIONS = ["magasin", "artikler", "boligartikler", "guider"];
@@ -179,7 +176,7 @@ export async function fetchPublishedPost(destinationId: string, slug: string): P
 
   if (data) {
     const post = data as unknown as PublicWebsitePost;
-    return { ...post, image_url: inlandEditorialImage(post.image_url) };
+    return { ...post, image_url: destinationId === "magasin" ? editorialImageForPost(post.slug, post.image_url) : inlandEditorialImage(post.image_url) };
   }
   const fallback = fallbackArticles.find((article) => article.slug === slug);
   return fallback ? toFallbackPost(fallback) : null;

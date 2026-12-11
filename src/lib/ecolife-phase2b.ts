@@ -8,7 +8,7 @@ export const ecoLifePhase2bArticles: EditorialArticle[] = [
       "Noen vinranker på egen tomt handler mindre om produksjon enn om å lære landskapet å kjenne og bli en del av en lokal matkultur.",
     date: "2026-09-16",
     tags: ["Eco Life", "Vin", "Druer", "Pinoso", "Jumilla"],
-    image: "/assets/areas.jpg",
+    image: "/assets/magasin/vinlandskap-jumilla.webp",
     markdown: `# Kan du dyrke egne druer og lage din egen vin?
 
 I Pinoso, Monóvar og Jumilla er vinranker ikke pynt. De er en del av landskapet, økonomien og matkulturen.

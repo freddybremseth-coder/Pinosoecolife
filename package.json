@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "test:planning": "tsc --target es2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --strict --outDir .planning-tests src/lib/planning/*.test.ts && node --test .planning-tests/*.test.js",
-    "prebuild": "npm run test:planning",
+    "prebuild": "npm run test:planning && npm run test:magazine",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:magazine": "tsc --target es2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --strict --outDir .magazine-tests src/lib/magazine-image-policy.test.ts && node --test .magazine-tests/magazine-image-policy.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.1",
