@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { footprintLimit, plotSizes, sketchShares, urbanLimits, type PlotKind, type UrbanLimit } from "@/lib/planning/plot-sketch";
 import styles from "./EcoLifePlanner.module.css";
 
 type Energy = "grid" | "hybrid" | "independent";
@@ -38,23 +39,31 @@ const priorities = [
   ["Stille omgivelser og turer", "Gå en tur fra tomtegrensen og lytt etter trafikk. Undersøk adkomsten på regnværsdager.", "fjell"],
   ["Kort vei til det praktiske", "Prøv hverdagsruten til butikk, helsetjenester og andre steder du bruker ofte.", "praktisk"],
 ] as const;
-const uses = ["Hus, adkomst og uteplass","Frukttrær og oliven","Kjøkkenhage","Natur og øvrig areal"];
+const uses = ["Husets grunnflate","Frukttrær og oliven","Kjøkkenhage","Natur og annet areal"];
 const colors = ["#9a583a","#365a39","#b69436","#b5c5a5"];
 
 export function EcoLifePlanner() {
   const [priority,setPriority] = useState(0);
-  const [allocation,setAllocation] = useState([10,20,5]);
-  const remaining = 100-allocation.reduce((sum,n)=>sum+n,0);
-  const shares = [...allocation,remaining];
+  const [kind, setKind] = useState<PlotKind>("rustico");
+  const [urbanLimit, setUrbanLimit] = useState<UrbanLimit>(25);
+  const [plans, setPlans] = useState({
+    rustico: { area: 10000, allocation: [2,20,5] },
+    urbano: { area: 800, allocation: [25,10,5] },
+  });
+  const current = plans[kind];
+  const minArea = current.area;
+  const limit = footprintLimit(kind, urbanLimit);
+  const maxFootprint = (minArea*limit/100).toLocaleString("nb-NO");
+  const shares = sketchShares(current.allocation,limit);
+  const remaining = shares[3];
   const [focus,advice,zone] = priorities[priority];
-  const [area, setArea] = useState("10000");
+  const scenario = kind === "rustico" ? "Rustikk tomt" : "Urban tomt";
   const [energy, setEnergy] = useState<Energy>("hybrid");
   const [goals, setGoals] = useState<Goal[]>(["garden", "orchard", "natural"]);
   const [water, setWater] = useState(true);
   const [budget, setBudget] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const minArea = Number(area);
   const sizes = shares.map(value=>(minArea*value/100).toLocaleString("nb-NO")+" m²");
   const selectedGoals = goals.map((goal) => goalLabels[goal]);
   const checklist = [
@@ -77,9 +86,10 @@ export function EcoLifePlanner() {
   ])).slice(0, 5);
   const summary = [
     "Min Spaniadrøm – innlandet",
+    `${scenario} · regneeksempel med inntil ${limit} % grunnflate (${maxFootprint} m²)`,
     focus,
     advice,
-    ...sizes.map((size,index)=>uses[index]+": "+size+" ("+shares[index]+" %)"),
+    ...sizes.map((size,index)=>uses[index]+": "+size+" ("+shares[index].toLocaleString("nb-NO")+" %)"),
     "Skisse av ønsket bruk, ingen bekreftelse på hva som kan bygges.",
     `Ønsket tomt: minst ${minArea.toLocaleString("nb-NO")} m²`,
     `Energi: ${energyLabels[energy]}`,
@@ -91,7 +101,7 @@ export function EcoLifePlanner() {
     ...checklist.map((item) => `- ${item}`),
     "Forutsetter juridisk og teknisk kontroll. Ingen bygge- eller bruksrett er bekreftet.",
   ].join("\n");
-  const plotParams = new URLSearchParams({ minArea: String(minArea), source: "ecolife" });
+  const plotParams = new URLSearchParams({ minArea: String(minArea), source: "ecolife", zoning: kind });
   if (budget && Number(budget) > 0) plotParams.set("maxPrice", budget);
 
   function toggleGoal(goal: Goal) {
@@ -113,15 +123,37 @@ export function EcoLifePlanner() {
       <section className={styles.inputs} aria-label="Dine Eco Life-ønsker">
         <div className={styles.field}>
           <h2>1. Hvor mye plass ser du for deg?</h2>
-          <label htmlFor="ecolife-area">Ønsket minimumsareal</label>
-          <select id="ecolife-area" value={area} onChange={(event) => { setArea(event.target.value); setCopied(false); }}>
-            <option value="5000">5 000 m²</option>
-            <option value="10000">10 000 m²</option>
-            <option value="15000">15 000 m²</option>
-            <option value="20000">20 000 m²</option>
-            <option value="30000">30 000 m²</option>
+          <label htmlFor="plot-kind">Tomtetype</label>
+          <select id="plot-kind" value={kind} onChange={event=>{
+            setKind(event.target.value === "urbano" ? "urbano" : "rustico");
+            setCopied(false);
+          }}>
+            <option value="rustico">Rustikk tomt (rústico)</option>
+            <option value="urbano">Urban tomt (urbano)</option>
           </select>
-          <p className={styles.hint}>Arealet er et søkekriterium – ingen garanti for at tomten er byggbar eller egnet til ønsket bruk.</p>
+          {kind === "urbano" && <>
+            <label htmlFor="urban-limit">Eksempel på maksimal grunnflate</label>
+            <select id="urban-limit" value={urbanLimit} onChange={event=>{
+              const next = Number(event.target.value) as UrbanLimit;
+              setUrbanLimit(next);
+              setPlans({...plans, urbano: {...current, allocation:[next, ...current.allocation.slice(1)]}});
+              setCopied(false);
+            }}>
+              {urbanLimits.map(rate=><option key={rate} value={rate}>{rate} %</option>)}
+            </select>
+          </>}
+          <label htmlFor="ecolife-area">Ønsket minimumsareal</label>
+          <select id="ecolife-area" value={minArea} onChange={event=>{
+            setPlans({...plans, [kind]: {...current, area:Number(event.target.value)}});
+            setCopied(false);
+          }}>
+            {plotSizes[kind].map(n=><option key={n} value={n}>{n.toLocaleString("nb-NO")} m²</option>)}
+          </select>
+          <p className={styles.example}><strong>{limit} % av {minArea.toLocaleString("nb-NO")} m² gir {maxFootprint} m²</strong> i maksimal grunnflate i dette eksempelet.</p>
+          {kind === "rustico" ?
+            <p className={styles.hint}>I Valencia-regionen kan en frittliggende enebolig på grunn klassifisert som «suelo no urbanizable» bare tillates unntaksvis. Etter <a href="https://www.boe.es/buscar/act.php?id=DOGV-r-2021-90283#a211" target="_blank" rel="noopener noreferrer">artikkel 211.1 b</a> kreves minst 10 000 m² sammenhengende tomt og høyst 2 % bebygd grunnflate. Lokale planer kan være strengere. For Murcia må du sjekke egne regler.</p> :
+            <p className={styles.hint}>25, 30 og 35 % er regneeksempler. Sjekk hvilken grense som gjelder for akkurat denne sonen i kommunens reguleringsplan.</p>}
+          <p className={styles.hint}>Grunnflate er det bygningen dekker på bakken. Samlet gulvareal, adkomst, uteplass og tillatt bruk må avklares separat. Skissen bekrefter ingen byggerett.</p>
           <label htmlFor="priority">Hva betyr mest i hverdagen?</label>
           <select id="priority" value={priority} onChange={event=>{setPriority(Number(event.target.value));setCopied(false);}}>
             {priorities.map(([title],index)=><option key={title} value={index}>{title}</option>)}
@@ -137,14 +169,14 @@ export function EcoLifePlanner() {
           {shares.map((share,index)=><div key={uses[index]} className={styles.allocation}>
             <label htmlFor={index<3?"share-"+index:undefined}>
               <span style={{backgroundColor:colors[index]}} aria-hidden="true"/>
-              {uses[index]} · {share} % · {sizes[index]}
+              {uses[index]} · {share.toLocaleString("nb-NO")} % · {sizes[index]}
             </label>
-            {index<3 && <input id={"share-"+index} type="range" min="0" max={share+remaining} step="1" value={share}
-              aria-valuetext={share+" prosent, "+sizes[index]}
-              onChange={event=>{const amount=Number(event.target.value); setAllocation(allocation.map((v,i)=>i===index?amount:v)); setCopied(false);}}/>}
+            {index<3 && <input id={"share-"+index} type="range" min="0" max={Math.min(index===0 ? limit : 100, Math.round((share+remaining)*10)/10)} step="0.1" value={share}
+              aria-valuetext={share.toLocaleString("nb-NO")+" prosent, "+sizes[index]}
+              onChange={event=>{const amount=Number(event.target.value); setPlans({...plans,[kind]:{...current,allocation:shares.slice(0,3).map((v,i)=>i===index?amount:v)}}); setCopied(false);}}/>}
           </div>)}
-          <p className={styles.hint}>Dette er en skisse av ønsket arealbruk. Resten går til natur og øvrig areal. Når alt er fordelt, kan du redusere én andel for å øke en annen. Skissen sier ingenting om tillatt bebyggelse.</p>
-          {allocation[1]>0 && <a className={styles.areaLink} href="https://www.donaanna.com/livet-pa-landet#min-lund">Beregn plass og tid for oliventrær hos Doña Anna ↗</a>}
+          <p className={styles.hint}>Sett av plass til adkomst og uteplass i restarealet. Hvis det er tomt for ledig plass, reduser én andel før du øker en annen.</p>
+          {shares[1]>0 && <a className={styles.areaLink} href="https://www.donaanna.com/livet-pa-landet#min-lund">Beregn plass og tid for oliventrær hos Doña Anna ↗</a>}
         </fieldset>
         <fieldset className={styles.field}>
           <legend>2. Hvordan vil du bruke tomten?</legend>
@@ -177,6 +209,7 @@ export function EcoLifePlanner() {
         <h2>Fra idé til konkrete krav</h2>
         <dl>
           <div><dt>Viktigst i hverdagen</dt><dd>{focus}</dd></div>
+          <div><dt>{scenario} · ønsket grunnflate</dt><dd>{sizes[0]} av {maxFootprint} m² i eksempelet</dd></div>
           <div><dt>Minste tomtestørrelse</dt><dd>{minArea.toLocaleString("nb-NO")} m²</dd></div>
           <div><dt>Energi</dt><dd>{energyLabels[energy]}</dd></div>
           <div><dt>Bruksønsker</dt><dd>{selectedGoals.join(", ") || "Ingen valgt ennå"}</dd></div>
@@ -187,11 +220,11 @@ export function EcoLifePlanner() {
         <ul className={styles.guideLinks}>{recommendedGuides.map((guideSlug) => (
           <li key={guideSlug}><Link href={`/selvforsynt-liv/${guideSlug}`}>{guideLabels[guideSlug]}</Link></li>
         ))}</ul>
-        <p className={styles.warning}>Vi kan foreløpig filtrere tomter etter areal og oppgitt pris. Energi, vann, dyrehold og byggbarhet er ikke verifiserte filtre og må undersøkes separat.</p>
-        <Link className={styles.primary} href={`/tomter?${plotParams.toString()}`}>Se tomter etter areal og pris <ArrowRight size={18} /></Link>
+        <p className={styles.warning}>Søket bruker oppgitt tomtetype, minimumsareal og eventuell makspris. Energi, vann, dyrehold og byggbarhet er ikke verifiserte filtre og må undersøkes separat.</p>
+        <Link className={styles.primary} prefetch={false} href={`/tomter?${plotParams.toString()}`}>Se tomter som passer søket <ArrowRight size={18} /></Link>
         <button type="button" className={styles.secondary} onClick={copyPlan}>{copied ? "Plan og sjekkliste er kopiert" : "Kopier plan og sjekkliste"}</button>
         <Link className={styles.contact} href="/#kontakt">Kontakt oss for vurdering av tomt og prosjekt</Link>
-        <p className={styles.privacy}>Valgene dine lagres ikke eller sendes automatisk til oss. Kopier planen hvis du vil dele den i en henvendelse.</p>
+        <p className={styles.privacy}>Selve skissen blir i nettleseren. Når du åpner søket, følger tomtetype, areal og eventuell makspris med i lenken. Kopier planen hvis du vil dele den i en henvendelse.</p>
       </aside>
     </div>
   );

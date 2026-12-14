@@ -1,3 +1,4 @@
+import { AreaPlots, areaInventory, publishedInventory } from "@/components/AreaPlots";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
@@ -78,7 +79,8 @@ export default async function RegionPage({ params }: { params: Promise<{ region:
 
   if (!selected || !copy) notFound();
 
-  const [profiles, properties] = await Promise.all([getAreaProfiles(), getProperties(0)]);
+  const [profiles, properties, inventory] = await Promise.all([getAreaProfiles(), getProperties(0), publishedInventory()]);
+  const plots = areaInventory(inventory,region);
   const regionProfiles = profiles.filter((profile) => areaMatchesRegion(profile, region));
   const regionProperties = properties.filter((property) => propertyMatchesRegion(property, region));
   const pageUrl = `https://www.pinosoecolife.com/omrader/${region}`;
@@ -132,7 +134,7 @@ export default async function RegionPage({ params }: { params: Promise<{ region:
             <Link className={styles.primaryAction} href={`/eiendommer?region=${region}`}>
               Se {regionProperties.length} aktuelle boliger <ArrowRight size={17} />
             </Link>
-            <Link className={styles.secondaryAction} href={`/tomter?q=${encodeURIComponent(selected.label)}`}>
+            <Link className={styles.secondaryAction} href="#tomter">
               Se tomter
             </Link>
             <Link className={styles.secondaryAction} href="/omrader">
@@ -141,6 +143,8 @@ export default async function RegionPage({ params }: { params: Promise<{ region:
           </div>
         </div>
       </section>
+
+      <AreaPlots slug={region} name={region==="aspe-monforte"?"Aspe, Monforte del Cid og Novelda":selected.label} plots={plots}/>
 
       <section className={styles.section}>
         <div className={styles.introGrid}>

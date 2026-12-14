@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/kjopsprosessen/bygge-hus-i-spania",
     "/kjopsprosessen/kjope-tomt-i-spania",
     "/kjopsprosessen",
+    "/om-oss",
     "/om-freddy",
     "/magasin",
     "/livet-pa-landet",

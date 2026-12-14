@@ -97,7 +97,7 @@ export function SeoLandingView({ page }: { page: SeoLandingPage }) {
         <p>{page.description}</p>
         <div className={styles.answerActions}>
           <Link href={page.primaryCta.href}>{page.primaryCta.label} <ArrowRight size={16} /></Link>
-          <Link href="/om-freddy">Om Freddy Bremseth <ArrowRight size={16} /></Link>
+          <Link href="/om-oss">Om oss <ArrowRight size={16} /></Link>
         </div>
       </section>
 

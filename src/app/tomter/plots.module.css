@@ -495,3 +495,7 @@
     grid-template-columns: 1fr;
   }
 }
+.placeFilter {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:4px 8px 18px;color:var(--ink)}
+.placeFilter a {text-decoration:underline;text-underline-offset:4px}
+.card,.workspace {scroll-margin-top:106px}
+.card:target {outline:3px solid var(--olive-strong);outline-offset:-3px}

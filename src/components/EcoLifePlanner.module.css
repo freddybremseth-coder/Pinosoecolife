@@ -33,3 +33,5 @@
 .land {display:flex;overflow:hidden;height:58px;border-radius:8px;gap:0}
 .allocation input {width:100%;margin:0;accent-color:#345a38;min-height:32px;cursor:pointer}
 .allocation label span {display:inline-block;width:.87em;height:.87em;border-radius:50%;margin-right:8px}
+.example {color:#213c28;background:#e6efda;border-left:3px solid #61764e;margin:20px 0 12px;padding:14px 16px;line-height:1.55}
+.hint a {text-decoration:underline;text-underline-offset:3px}

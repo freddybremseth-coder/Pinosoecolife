@@ -12,7 +12,7 @@ const navLinks = [
   { href: "/eiendommer", label: "Boliger" },
   { href: "/tomter", label: "Tomter og nybygg" },
   { href: "/kjopsprosessen", label: "Guider" },
-  { href: "/om-freddy", label: "Om Freddy" },
+  { href: "/om-oss", label: "Om oss" },
   { href: "/min-side", label: "Min side" },
 ];
 
@@ -21,6 +21,7 @@ function isActivePath(pathname: string, href: string) {
   // to the Områder navigation item rather than the lifestyle overview.
   if (href === "/livet-i-innlandet") return pathname === href ||
     (pathname !== "/selvforsynt-liv/planlegger" && ["/magasin", "/selvforsynt-liv", "/livet-pa-landet"].some(root=>pathname === root || pathname.startsWith(root + "/")));
+  if (href === "/om-oss") return pathname === href || pathname === "/om-freddy";
   if (href === "/omrader") return pathname === href || pathname.startsWith("/livet-i-innlandet/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }

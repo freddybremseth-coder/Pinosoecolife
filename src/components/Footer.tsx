@@ -43,7 +43,7 @@ export function Footer() {
             <span className={styles.columnTitle}>Neste steg</span>
             <Link href="/omrader">Finn riktig område</Link>
             <Link href="/kjopsprosessen">Kjøpsprosessen</Link>
-            <Link href="/om-freddy">Om Freddy Bremseth</Link>
+            <Link href="/om-oss">Om oss</Link>
             <Link href="/min-side">Min side</Link>
             <Link href="/#boligmatch">Boligmatch</Link>
           </nav>

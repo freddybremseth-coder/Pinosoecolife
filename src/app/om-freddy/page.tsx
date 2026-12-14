@@ -60,7 +60,7 @@ const personJsonLd = {
       worksFor: { "@id": `${BASE}/#organization` },
       subjectOf: [
         { "@type": "ProfilePage", "@id": `${BASE}/om-freddy#profile`, url: `${BASE}/om-freddy` },
-        { "@type": "ProfilePage", url: "https://www.zenecohomes.com/om-freddy" },
+        { "@type": "ProfilePage", url: "https://www.zenecohomes.com/om-oss/freddy" },
       ],
       sameAs: ["https://no.linkedin.com/in/freddybremseth"],
     },
@@ -91,7 +91,7 @@ export default function AboutFreddyPage() {
           style={{ objectPosition: "center 30%" }}
         />
         <div className={`${styles.heroInner} ${styles.heroInnerNarrow}`}>
-          <p className={styles.heroEyebrow}>Pinoso Eco Life · rådgivning først</p>
+          <p className={styles.heroEyebrow}><Link href="/om-oss">← Om oss</Link></p>
           <h1 className={styles.heroTitle}>Freddy Bremseth</h1>
           <p className={styles.heroLead}>
             Norsk eiendomsrådgiver bosatt i Alicante-provinsen. Jeg hjelper kjøpere å vurdere området, tomten,
