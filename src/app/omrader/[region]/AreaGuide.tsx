@@ -2,7 +2,9 @@ import { AreaPlots, areaInventory, publishedInventory, areaPlotLink } from "@/co
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { PropertyCard } from "@/components/PropertyCard";
+import { getProperties, fallbackProperties, propertyMatchesArea, propertyMatchesRegion } from "@/lib/realtyflow";
+import areaStyles from "../areas.module.css";
 import { areaGuidePath } from "@/lib/ecolife-areas";
 import { ArrowLeft, ArrowRight, Check, MapPin, Sprout } from "lucide-react";
 
@@ -10,7 +12,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getAlternativeAreaSlugs, getAreaArticleSlugs } from "@/lib/ecolife-content-links";
-import { ecoLifeAreas, getEcoLifeArea } from "@/lib/ecolife-areas";
+import { getEcoLifeArea } from "@/lib/ecolife-areas";
 import { fetchPublishedPosts } from "@/lib/website-content";
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
 import styles from "../../ecolife-editorial.module.css";
@@ -60,7 +62,7 @@ export async function areaGuideMetadata({ params }: { params: Promise<Params> })
   };
 }
 
-export default async function EcoLifeAreaPage({ params, regionalContent }: { params: Promise<Params>; regionalContent?: ReactNode }) {
+export default async function EcoLifeAreaPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const area = getEcoLifeArea(slug);
 
@@ -82,7 +84,10 @@ export default async function EcoLifeAreaPage({ params, regionalContent }: { par
     const guide = selfSufficientTopics.find((topic) => topic.slug === guideSlug);
     return guide ? [guide] : [];
   });
-  const [publishedPosts,inventory] = await Promise.all([fetchPublishedPosts("magasin"),publishedInventory()]);
+  const [publishedPosts, inventory, properties] = await Promise.all([fetchPublishedPosts("magasin"), publishedInventory(), getProperties(0)]);
+  const fallbackIds = new Set(fallbackProperties.map(property => property.id));
+  const localProperties = properties.filter(property => !fallbackIds.has(property.id) && (area.slug === "hondon-dalene" ? propertyMatchesRegion(property, "hondon-dalen") : area.searchTerms.some(term => propertyMatchesArea(property, term))));
+  const propertyHref = area.slug === "hondon-dalene" ? "/eiendommer?region=hondon-dalen" : `/eiendommer?area=${primarySearch}`;
   const plots = areaInventory(inventory,area.slug);
   const relevantArticleSlugs = getAreaArticleSlugs(area.slug, 4);
   const relevantArticles = relevantArticleSlugs.flatMap((articleSlug) => {
@@ -315,7 +320,21 @@ export default async function EcoLifeAreaPage({ params, regionalContent }: { par
         </section>
       )}
 
-      {regionalContent}
+      <section className={areaStyles.section} id="boliger" aria-labelledby="local-properties">
+        <h2 id="local-properties" className={areaStyles.sectionTitle}>Boliger i {area.name}</h2>
+        <p className={areaStyles.sectionCopy}>Utforsk aktuelle boliger i området. Pris og tilgjengelighet må bekreftes før kjøp.</p>
+        {localProperties.length > 0 ? (
+          <div className={areaStyles.propertyGrid}>
+            {localProperties.slice(0, 6).map((property, index) => (
+              <PropertyCard key={property.id || property.ref || index} property={property} />
+            ))}
+          </div>
+        ) : <p>Ingen aktuelle boliger vises i dette utvalget akkurat nå. Kontakt oss gjerne for hjelp med å finne en bolig.</p>}
+        <div className={areaStyles.heroActions}>
+          <Link className={areaStyles.pillLink} href={propertyHref}>Se boligoversikten for {area.name} <ArrowRight size={16} /></Link>
+          {area.slug === "pinoso" && <Link className={areaStyles.pillLink} href="/eiendommer?region=pinoso">Se også boliger i Pinoso-regionen</Link>}
+        </div>
+      </section>
 
       <section className={styles.actionBand}>
         <div>
@@ -325,7 +344,7 @@ export default async function EcoLifeAreaPage({ params, regionalContent }: { par
         </div>
         <div className={styles.actionLinks}>
           <Link prefetch={false} href={plots?.length ? areaPlotLink(area.slug)+"#treff" : "/tomter"}>{plots?.length ? "Se lokale tomter" : "Se alle tomter"} <ArrowRight size={17} /></Link>
-          <Link href={`/eiendommer?area=${primarySearch}`}>Se boliger <ArrowRight size={17} /></Link>
+          <Link href={propertyHref}>Se boliger <ArrowRight size={17} /></Link>
           {area.slug === "pinoso" && <Link href="/kjopsprosessen/kjope-hus-i-spania">Guide: kjøpe hus i Spania <ArrowRight size={17} /></Link>}
           <a href="#kontakt">Snakk med oss <ArrowRight size={17} /></a>
         </div>
