@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Leaf, MapPin, Mountain, Route, Sprout } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -14,12 +14,7 @@ export const metadata = {
   alternates: { canonical: "/livet-i-innlandet" },
 };
 
-const icons = {
-  vinland: Leaf,
-  landsby: Sprout,
-  praktisk: Route,
-  fjell: Mountain,
-};
+import hub from "./inland.module.css";
 
 export default function InlandLifePage() {
   const pageUrl = "https://www.pinosoecolife.com/livet-i-innlandet";
@@ -36,7 +31,7 @@ export default function InlandLifePage() {
         isPartOf: { "@id": "https://www.pinosoecolife.com/#website" },
         publisher: { "@id": "https://www.pinosoecolife.com/#organization" },
         author: { "@id": "https://www.freddybremseth.com/#person" },
-        dateModified: "2026-10-02",
+        dateModified: "2026-12-14",
       },
       {
         "@type": "ItemList",
@@ -63,7 +58,7 @@ export default function InlandLifePage() {
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className={styles.editorialHero}>
+      <section className={`${styles.editorialHero} ${hub.hero}`}>
         <Image
           className={styles.heroMedia}
           src="/assets/hero-pinoso-dream.jpg"
@@ -76,77 +71,58 @@ export default function InlandLifePage() {
           <p className={styles.heroEyebrow}>Pinoso Eco Life · Alicante & Murcia</p>
           <h1 className={styles.heroTitle}>Livet i innlandet</h1>
           <p className={styles.heroLead}>
-            Start med hverdagen du ønsker. Vinland, landsby, fjell eller enklere logistikk gir svært forskjellige liv – selv når tomtestørrelsen ser lik ut på papiret.
+            Fra en kaffe på torget til den første innhøstingen i egen hage. Utforsk landsbyene, menneskene og valgene som former livet i Alicante og Murcia.
           </p>
         </div>
       </section>
 
-      <section className={styles.introSection}>
-        <div className={styles.introGrid}>
-          <div>
-            <p className={styles.sectionEyebrow}>Velg livet før adressen</p>
-            <h2 className={styles.introTitle}>Den riktige tomten i feil område er fortsatt feil.</h2>
-          </div>
-          <p className={styles.introCopy}>
-            Derfor deler vi ikke innlandet bare etter kommunegrenser. Vi ser på hvordan stedet faktisk fungerer: hvor mye service du vil ha nær deg, om naturen skal være en stor del av hverdagen, hvor ofte du reiser, og hva du ønsker å gjøre med plassen rundt boligen.
-          </p>
+      <section className={hub.stories} aria-labelledby="topics">
+        <p className={styles.sectionEyebrow}>Historier og guider</p>
+        <h2 id="topics">Hvordan vil du bruke en helt vanlig tirsdag?</h2>
+        <div className={hub.pictures}>
+          {[
+            ["Hverdagsliv", "En tirsdag i innlandet", "/magasin/et-annet-tempo-vanlig-tirsdag-innlandet", "/assets/areas.jpg"],
+            ["Tomt og nybygg", "Slik kan du forme huset før byggestart", "/magasin/skreddersy-boligen-for-byggestart", "/assets/process.jpg"],
+            ["Hage og gårdsliv", "Besøk olivenlunden i Biar", "https://www.donaanna.com/livet-pa-landet", "https://www.donaanna.com/donaanna/garden-2026/biar-oliventre-kraftig-stamme.webp"]
+          ].map(([label,title,url,photo])=>
+            <a key={url} href={url}>
+              <img src={photo} alt="" width={540} height={390} loading="lazy" decoding="async" />
+              <span>{label}</span><strong>{title} {url.startsWith("https")?"↗":"→"}</strong>
+            </a>
+          )}
         </div>
-
-        <div className={styles.groupGrid}>
-          {ecoLifeAreaGroups.map((group) => {
-            const Icon = icons[group.key];
-            const count = ecoLifeAreas.filter((area) => area.zone === group.key).length;
-            return (
-              <a className={styles.groupCard} href={`#${group.key}`} key={group.key}>
-                <span className={styles.groupIcon}><Icon size={21} /></span>
+        <nav className={hub.trails} aria-label="Flere temaer i innlandet">
+          {[
+            ["Selvforsyning", "Fra kjøkkenhage til vann og solenergi", "/selvforsynt-liv"],
+            ["Mat og kultur", "Dyrke egne druer og lage vin", "/magasin/egne-druer-og-lage-vin"],
+            ["Mennesker og historier", "Hva betyr det å ha en god nabo?", "/magasin/naboen-mer-enn-personen-bak-veggen"],
+            ["Fra sosiale medier", "Glimt fra Facebook og Instagram", "/livet-pa-landet"]
+          ].map(([label,title,url])=>
+            <Link href={url} key={url}><strong>{label} →</strong><small>{title}</small></Link>
+          )}
+        </nav>
+        <div className={hub.links}>
+          <Link href="/magasin">Alle artikler →</Link>
+          <Link href="/selvforsynt-liv/aret-pa-fincaen">Året på fincaen →</Link>
+          <Link href="/kjopsprosessen/bygge-hus-i-spania">Bygge hus i Spania →</Link>
+          <Link href="/magasin/fra-supermarked-til-egen-hage">Dyrke egen mat →</Link>
+        </div>
+        <div className={hub.places}>
+          <p className={styles.sectionEyebrow}>Alicante og Murcia</p>
+          <h2>Hvor passer hverdagen din?</h2>
+          <Link href="/omrader">Sammenlign alle {ecoLifeAreas.length} områder →</Link>
+          <div className={hub.groups}>
+            {ecoLifeAreaGroups.map(group=>
+              <div id={group.key} key={group.key}>
                 <h3>{group.title}</h3>
-                <p>{group.text}</p>
-                <span className={styles.groupCount}>{count} områder å sammenligne</span>
-              </a>
-            );
-          })}
+                {ecoLifeAreas.filter(area=>area.zone===group.key).map(area=>
+                  <Link key={area.slug} href={`/livet-i-innlandet/${area.slug}`}>{area.name}</Link>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </section>
-
-      {ecoLifeAreaGroups.map((group) => {
-        const groupAreas = ecoLifeAreas.filter((area) => area.zone === group.key);
-        return (
-          <section className={styles.zoneSection} id={group.key} key={group.key}>
-            <div className={styles.zoneHeader}>
-              <div>
-                <p className={styles.sectionEyebrow}>Eco Life-områder</p>
-                <h2 className={styles.sectionTitle}>{group.title}</h2>
-              </div>
-              <p>{group.text}</p>
-            </div>
-
-            <div className={styles.areaList}>
-              {groupAreas.map((area) => (
-                <article className={styles.areaCard} key={area.slug}>
-                  <img
-                    className={styles.areaPhoto}
-                    src={area.photo}
-                    alt={area.name}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className={styles.areaBody}>
-                    <span className={styles.cardEyebrow}>{area.region} · {area.eyebrow}</span>
-                    <h3>{area.name}</h3>
-                    <p>{area.summary}</p>
-                    <ul>
-                      {area.bestFor.slice(0, 3).map((item) => <li key={item}>{item}</li>)}
-                    </ul>
-                    <Link className={styles.editorialLink} href={`/livet-i-innlandet/${area.slug}`}>
-                      Hvordan er livet i {area.name}? <ArrowRight size={16} />
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        );
-      })}
 
       <section className={styles.actionBand}>
         <div>
@@ -158,12 +134,12 @@ export default function InlandLifePage() {
         </div>
         <div className={styles.actionLinks}>
           <Link href="/tomter">Se aktuelle tomter <ArrowRight size={17} /></Link>
-          <Link href="/magasin">Les Eco Life-magasinet <ArrowRight size={17} /></Link>
+          <Link href="/selvforsynt-liv/planlegger">Lag min Spaniadrøm <ArrowRight size={17} /></Link>
           <Link href="/#kontakt"><MapPin size={16} /> Fortell oss hvordan du vil leve</Link>
         </div>
       </section>
 
-      <div className={styles.updatedNote}>Oppdatert 2. oktober 2026 · områdeguidene vurderes som beslutningsstøtte før bolig- og tomtesøk.</div>
+      <div className={styles.updatedNote}>Oppdatert 14. desember 2026 · Pinoso Eco Life</div>
       <Footer />
     </main>
   );

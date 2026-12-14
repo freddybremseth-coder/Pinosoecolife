@@ -8,19 +8,19 @@ import styles from "./SiteHeader.module.css";
 
 const navLinks = [
   { href: "/livet-i-innlandet", label: "Livet i innlandet" },
-  { href: "/selvforsynt-liv", label: "Selvforsynt liv" },
   { href: "/omrader", label: "Områder" },
   { href: "/eiendommer", label: "Boliger" },
-  { href: "/tomter", label: "Tomter" },
-  { href: "/kjopsprosessen", label: "Kjøpsprosess" },
-  { href: "/magasin", label: "Magasin" },
-  { href: "/livet-pa-landet", label: "Livet på landet" },
+  { href: "/tomter", label: "Tomter og nybygg" },
+  { href: "/kjopsprosessen", label: "Guider" },
+  { href: "/om-freddy", label: "Om Freddy" },
+  { href: "/min-side", label: "Min side" },
 ];
 
 function isActivePath(pathname: string, href: string) {
   // Individual area guides live under /livet-i-innlandet/[slug], but belong
   // to the Områder navigation item rather than the lifestyle overview.
-  if (href === "/livet-i-innlandet") return pathname === href;
+  if (href === "/livet-i-innlandet") return pathname === href ||
+    (pathname !== "/selvforsynt-liv/planlegger" && ["/magasin", "/selvforsynt-liv", "/livet-pa-landet"].some(root=>pathname === root || pathname.startsWith(root + "/")));
   if (href === "/omrader") return pathname === href || pathname.startsWith("/livet-i-innlandet/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -80,6 +80,7 @@ export function SiteHeader() {
               <Link
                 className={`${styles.navLink} ${active ? styles.active : ""}`}
                 href={link.href}
+                onClick={()=>setMenuOpen(false)}
                 key={link.href}
                 aria-current={active ? "page" : undefined}
               >
@@ -88,11 +89,12 @@ export function SiteHeader() {
             );
           })}
           <Link
-            className={`${styles.cta} ${isActivePath(pathname, "/min-side") ? styles.ctaActive : ""}`}
-            href="/min-side"
-            aria-current={isActivePath(pathname, "/min-side") ? "page" : undefined}
+            className={`${styles.cta} ${isActivePath(pathname, "/selvforsynt-liv/planlegger") ? styles.ctaActive : ""}`}
+            href="/selvforsynt-liv/planlegger"
+            onClick={()=>setMenuOpen(false)}
+            aria-current={isActivePath(pathname, "/selvforsynt-liv/planlegger") ? "page" : undefined}
           >
-            Min side
+            Min Spaniadrøm
           </Link>
         </nav>
       </div>

@@ -6,7 +6,7 @@ type Post = {
   id: string; brand: string; title: string; text: string; publishedAt: string;
   images: string[]; permalink: string | null; platforms: string[]; property?: boolean;
 };
-type FeedOptions = { source?: string; limit?: number; page?: number; housing?: boolean };
+type FeedOptions = { source?: string; limit?: number; page?: number; housing?: boolean; inspiration?: boolean };
 
 function Entry({ post }: { post: Post }) {
   const farm = post.brand === "donaanna";
@@ -32,7 +32,7 @@ function Entry({ post }: { post: Post }) {
   </article>;
 }
 
-export async function SocialFeed({ source, limit = 24, page = 1, housing = false }: FeedOptions) {
+export async function SocialFeed({ source, limit = 24, page = 1, housing = false, inspiration = false }: FeedOptions) {
   let items: Post[] = [];
   let unavailable = false;
   let hasMore = false;
@@ -41,6 +41,7 @@ export async function SocialFeed({ source, limit = 24, page = 1, housing = false
   else if (source) params.set("source",source);
   function pageLink(n: number) {
     const next = new URLSearchParams(params);
+    if (!housing && !source && !inspiration) next.set("category","alle");
     next.set("page", String(n));
     return "/livet-pa-landet?" + next + "#innlegg";
   }
@@ -48,20 +49,24 @@ export async function SocialFeed({ source, limit = 24, page = 1, housing = false
     const url = new URL("https://realtyflow.chatgenius.pro/api/public/social-feed");
     url.search = params.toString();
     url.searchParams.set("site","pinosoecolife");
-    url.searchParams.set("limit",String(limit));
+    url.searchParams.set("limit",String(inspiration && limit <= 3 ? 18 : limit));
     url.searchParams.set("page",String(page));
     const response = await fetch(url,{ cache: "no-store", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12000) });
     if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error("Feed HTTP " + response.status);
     const result = await response.json();
     if (!Array.isArray(result.items)) throw new Error("Invalid feed");
-    items = result.items.filter((post: Post) => !housing || (post.brand === "pinosoecolife" && post.property === true));
+    items = result.items.filter((post: Post) => {
+      if (housing) return post.brand === "pinosoecolife" && post.property === true;
+      if (source) return post.brand === source;
+      return !inspiration || post.property !== true;
+    }).slice(0,limit);
     hasMore = result.hasMore === true;
   } catch (error) {
     console.warn("[SocialFeed] upstream unavailable", error instanceof Error ? error.message : "unknown");
     unavailable = true;
   }
   return <section aria-label="Siste innlegg" className={styles.feed}>
-    <h2>{housing ? "Boliger fra PinosoEcoLife" : source === "donaanna" ? "Fra olivengården Doña Anna" :
+    <h2>{inspiration ? "Glimt fra innlandet" : housing ? "Boliger fra PinosoEcoLife" : source === "donaanna" ? "Fra olivengården Doña Anna" :
       source === "pinosoecolife" ? "Fra PinosoEcoLife" : "Siste fra PinosoEcoLife og Doña Anna"}</h2>
     {unavailable ? <p>Innleggene er midlertidig utilgjengelige.</p> : items.length === 0 ?
       <p>Ingen flere innlegg på denne siden.</p> :
@@ -70,6 +75,6 @@ export async function SocialFeed({ source, limit = 24, page = 1, housing = false
       {page > 1 && <Link href={pageLink(page-1)}>← Nyere innlegg</Link>}
       {hasMore && <Link href={pageLink(page+1)}>Vis flere innlegg →</Link>}
     </nav>}
-    {limit <= 3 && <Link className={styles.pages} href="/livet-pa-landet">Se alle innlegg →</Link>}
+    {limit <= 3 && <Link className={styles.pages} href="/livet-pa-landet">Flere glimt fra innlandet →</Link>}
   </section>;
 }

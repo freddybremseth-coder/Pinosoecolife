@@ -309,7 +309,8 @@ export default async function PlotsPage({
                 Bruk kart, areal, pris og Catastro-data til første sortering. Deretter må hver tomt kontrolleres juridisk og teknisk før den behandles som et realistisk byggeprosjekt.
               </p>
               <div className={styles.heroLinks}>
-                <Link className={styles.heroLink} href="/livet-i-innlandet">Finn riktig område først <ArrowRight size={17} /></Link>
+                <Link className={styles.heroLink} href="/omrader">Finn riktig område først <ArrowRight size={17} /></Link>
+                <Link className={styles.heroLink} href="/kjopsprosessen/bygge-hus-i-spania">Bygge nytt på egen tomt <ArrowRight size={17} /></Link>
                 <Link className={styles.heroLink} href="/magasin/10000-m2-i-praksis-for-du-bygger">Hva må sjekkes før du bygger? <ArrowRight size={17} /></Link>
               </div>
             </div>
