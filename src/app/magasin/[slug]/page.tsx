@@ -10,7 +10,7 @@ import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getArticleAreaSlugs, getArticleGuideSlugs, getRelatedArticleSlugs } from "@/lib/ecolife-content-links";
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
-import { getEcoLifeArea } from "@/lib/ecolife-areas";
+import { getEcoLifeArea, areaGuidePath } from "@/lib/ecolife-areas";
 import { fetchPublishedPost, fetchPublishedPosts } from "@/lib/website-content";
 import styles from "../../ecolife-editorial.module.css";
 
@@ -213,7 +213,7 @@ export default async function MagazineArticlePage({ params }: { params: Promise<
                   <span className={styles.cardEyebrow}>{area.region}</span>
                   <h3>{area.name}</h3>
                   <p>{area.summary}</p>
-                  <Link className={styles.editorialLink} href={`/livet-i-innlandet/${area.slug}`}>Se livet i {area.name} <ArrowRight size={16} /></Link>
+                  <Link className={styles.editorialLink} href={areaGuidePath(area.slug)}>Se livet i {area.name} <ArrowRight size={16} /></Link>
                 </div>
               </article>
             ))}
