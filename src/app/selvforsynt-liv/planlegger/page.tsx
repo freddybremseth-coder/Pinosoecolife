@@ -19,7 +19,7 @@ export default function EcoLifePlannerPage() {
           <Link className={styles.backLink} href="/selvforsynt-liv">← Tilbake til Selvforsynt liv</Link>
           <p className={styles.eyebrow}>Eco Life-planlegger</p>
           <h1>Min Spaniadrøm</h1>
-          <p>Hva vil du ha plass til? Fordel tomten, velg hva du vil ha i nærheten og få en sjekkliste du kan ta med på visning.</p>
+          <p>Hva vil du ha plass til? Fordel tomten, prøv et <a href="#budsjett">budsjett for hus og tomt</a> og få en sjekkliste du kan ta med på visning.</p>
         </div>
       </header>
       <section className={`${styles.container} ${styles.plannerSection}`}>
