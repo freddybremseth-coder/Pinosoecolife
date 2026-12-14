@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { ecoLifeAreaGroups, ecoLifeAreas } from "@/lib/ecolife-areas";
+import { ecoLifeAreaGroups, ecoLifeAreas, areaGuidePath } from "@/lib/ecolife-areas";
 import styles from "./areas.module.css";
 
 export const metadata = {
@@ -22,7 +22,8 @@ export default async function AreasPage() {
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <p className={styles.eyebrow}>Områder i Alicante og Murcia</p>
-          <h1>Hvilket innlandsliv passer deg?</h1>
+          <nav aria-label="Brødsmuler"><Link href="/">Forside</Link> <span aria-hidden="true">›</span> <span aria-current="page">Områder</span></nav>
+          <h1>Områder i det spanske innlandet</h1>
           <p className={styles.heroCopy}>
             Start med stedet og hverdagen. Her kan du lese om {ecoLifeAreas.length} ulike områder –
             fra vinmarkene rundt Pinoso til fjellandsbyer og byer med enkel hverdagslogistikk.
@@ -87,7 +88,7 @@ export default async function AreasPage() {
             {ecoLifeAreas.filter((area) => area.zone === group.key).map((area) => {
               const count = areaInventory(inventory,area.slug)?.length;
               return <div className={styles.groupCard} key={area.slug}>
-                <Link href={`/livet-i-innlandet/${area.slug}`}>
+                <Link href={areaGuidePath(area.slug)}>
                 <div>
                   <img
                     src={area.photo}
@@ -101,7 +102,7 @@ export default async function AreasPage() {
                 </div>
                 <span>Les om livet i {area.name} <ArrowRight size={16} /></span>
                 </Link>
-                {count ? <Link className={styles.localPlots} href={`/livet-i-innlandet/${area.slug}#tomter`}>
+                {count ? <Link className={styles.localPlots} href={`${areaGuidePath(area.slug)}#tomter`}>
                   {count} {count===1?"tomt":"tomter"} i {area.name} <ArrowRight size={16}/>
                 </Link> : null}
               </div>;
@@ -110,6 +111,11 @@ export default async function AreasPage() {
         </section>
       ))}
 
+      <section className={styles.section}>
+        <h2>Aspe, Monforte del Cid og Novelda</h2>
+        <p>Disse områdene kombinerer innlandets åpne omgivelser med praktisk forbindelse mot Alicante og Elche. Utforsk de enkelte stedene, eller se boligtilbudet samlet.</p>
+        <div className={styles.heroActions}><Link href="/omrader/aspe">Aspe</Link><Link href="/omrader/monforte-del-cid">Monforte del Cid</Link><Link href="/omrader/novelda">Novelda</Link><Link href="/eiendommer?region=aspe-monforte">Se boliger i området</Link><Link href="/tomter?sted=aspe-monforte">Se tomter i området</Link></div>
+      </section>
       <section className={styles.section}>
         <div className={styles.closing}>
           <p className={styles.sectionEyebrow}>Fra områdevalg til ditt eget sted</p>
