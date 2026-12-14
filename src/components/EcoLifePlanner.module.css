@@ -35,3 +35,11 @@
 .allocation label span {display:inline-block;width:.87em;height:.87em;border-radius:50%;margin-right:8px}
 .example {color:#213c28;background:#e6efda;border-left:3px solid #61764e;margin:20px 0 12px;padding:14px 16px;line-height:1.55}
 .hint a {text-decoration:underline;text-underline-offset:3px}
+.costs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:0 18px}
+.costs > div {display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.costs input {width:100%;min-height:46px;padding:10px 12px;border:1px solid #aeb9a4;border-radius:8px;color:var(--ink);font:inherit;background:white}
+.subtotal {background:#e8eee1;padding:18px;border-radius:8px;margin:22px 0 12px;color:var(--ink)}
+.subtotal strong {font-size:1.2rem}
+.subtotal p {margin:8px 0 0}
+.restore {font:inherit;color:#345a38;background:transparent;border:0;text-decoration:underline;padding:12px 0;cursor:pointer}
+.field[id] {scroll-margin-top:100px}

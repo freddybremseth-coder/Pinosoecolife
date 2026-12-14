@@ -17,16 +17,16 @@ type PricingFacts = {
 // These are strictly documented structured pricing fields. Plot size and
 // marketing prose alone must never be treated as proof of inclusion.
 export function getPricingFacts(property: Property): PricingFacts {
-  // Only an explicit inclusion statement in the original RedSP listing can
-  // override the buyer-safe default that land is priced separately.
+  // Missing or conflicting documentation is not proof of a separate price.
   // A plot size, an illustrative plot price, or a generic marketing claim is
   // not proof that a specific plot is part of the advertised house price.
   const source = property.source?.toLowerCase() === "redsp"
     ? property.source_description || property.description || ""
     : "";
-  const explicitlyIncluded = /(?:tomt(?:en)?|parcela|plot|land)\s*(?:.{0,55}?)\s*(?:inkludert i (?:bolig)?prisen|included in (?:the )?price|incluida? en (?:el )?precio)|(?:prisen|the price|el precio)\s+(?:inkluderer|includes|incluye)\s+(?:.{0,25}?)\s*(?:tomt|plot|parcela)/i.test(source);
+  const explicitlyIncluded = /(?:tomt(?:en)?|parcela|plot|land)\s*(?:.{0,55}?)\s*(?<!ikke )(?<!not )(?<!no )(?:inkludert i (?:bolig)?prisen|included in (?:the )?price|incluida? en (?:el )?precio)|(?:prisen|the price|el precio)\s+(?:inkluderer|includes|incluye)\s+(?:.{0,25}?)\s*(?:tomt|plot|parcela)/i.test(source);
   const explicitlyExcluded = /(?:tomt|parcela|plot|land).{0,45}(?:ikke inkludert|not included|no incluida?|kommer i tillegg|extra cost|separat pris)/i.test(source);
-  const plotInPrice: PlotInPrice = explicitlyIncluded && !explicitlyExcluded ? "included" : "excluded";
+  const plotInPrice: PlotInPrice = explicitlyIncluded && !explicitlyExcluded ? "included"
+    : explicitlyExcluded && !explicitlyIncluded ? "excluded" : "unknown";
   const rawPlotPrice = Number(property.plot_price_eur ?? property.land_price_eur);
   const plotPrice = Number.isFinite(rawPlotPrice) && rawPlotPrice > 0 ? rawPlotPrice : null;
   const rawPrice = Number(property.price);
@@ -51,8 +51,8 @@ export function getPricingFacts(property: Property): PricingFacts {
 export function getPlotInPriceLabel(property: Property): string {
   const status = getPricingFacts(property).plotInPrice;
   if (status === "included") return "Tomt inkludert i oppgitt pris";
-  if (status === "excluded") return "Tomt beregnes separat – ikke dokumentert inkludert i boligprisen";
-  return "Tomt beregnes separat til inkludering er uttrykkelig bekreftet i RedSP-beskrivelsen";
+  if (status === "excluded") return "Tomt kommer i tillegg til boligprisen";
+  return "Det er ikke bekreftet om tomt er inkludert";
 }
 
 export function formatSquareMetres(value?: number | null): string {

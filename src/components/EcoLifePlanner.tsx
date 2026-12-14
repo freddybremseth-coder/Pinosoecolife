@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { footprintLimit, plotSizes, sketchShares, urbanLimits, type PlotKind, type UrbanLimit } from "@/lib/planning/plot-sketch";
+import { costs, exampleBudget, projectBudget } from "@/lib/planning/project-budget";
 import styles from "./EcoLifePlanner.module.css";
 
 type Energy = "grid" | "hybrid" | "independent";
@@ -62,6 +63,9 @@ export function EcoLifePlanner() {
   const [goals, setGoals] = useState<Goal[]>(["garden", "orchard", "natural"]);
   const [water, setWater] = useState(true);
   const [budget, setBudget] = useState("");
+  const [amounts, setAmounts] = useState(exampleBudget);
+  const [included, setIncluded] = useState(false);
+  const project = projectBudget(amounts, included);
   const [copied, setCopied] = useState(false);
 
   const sizes = shares.map(value=>(minArea*value/100).toLocaleString("nb-NO")+" m²");
@@ -96,6 +100,11 @@ export function EcoLifePlanner() {
     `Bruk av tomten: ${selectedGoals.join(", ") || "Ikke valgt"}`,
     `Vannlagring / effektiv vanning: ${water ? "Prioritert" : "Ikke prioritert"}`,
     budget ? `Maksimal tomtepris: ${Number(budget).toLocaleString("nb-NO")} €` : "Tomtebudsjett: Ikke angitt",
+    "",
+    "Foreløpig prosjektbudsjett i euro, kun et regneeksempel",
+    ...project.lines,
+    "Sum oppgitte beløp – " + project.total,
+    "Tomme felt er ikke medregnet. Kontroller priser og tillegg i et spesifisert tilbud.",
     "",
     "Dette må undersøkes (ikke bekreftet):",
     ...checklist.map((item) => `- ${item}`),
@@ -200,8 +209,36 @@ export function EcoLifePlanner() {
           <h2>4. Vann og økonomi</h2>
           <label className={styles.check}><input type="checkbox" checked={water} onChange={(event) => { setWater(event.target.checked); setCopied(false); }} /><span>Jeg ønsker å undersøke vannlagring og effektiv vanning</span></label>
           <label htmlFor="ecolife-budget">Maksimal tomtepris i euro (valgfritt)</label>
-          <input id="ecolife-budget" type="number" inputMode="numeric" min="0" step="1000" placeholder="For eksempel 80000" value={budget} onChange={(event) => { setBudget(event.target.value); setCopied(false); }} />
-          <p className={styles.hint}>Tomtepris er ikke totalbudsjett for hus, infrastruktur, avgifter og tillatelser.</p>
+          <input id="ecolife-budget" type="number" inputMode="numeric" min="0" step="1000" placeholder="For eksempel 60000" value={budget} onChange={(event) => { setBudget(event.target.value); setCopied(false); }} />
+          <p className={styles.hint}>Denne grensen gjelder bare tomtesøket. Du kan regne på hele prosjektet nedenfor.</p>
+        </div>
+        <div className={styles.field} id="budsjett">
+          <h2>5. Hva kan prosjektet koste?</h2>
+          <p>Endre eksempelet med egne beløp i hele euro. Skriv 0 for å velge bort en post. La feltet stå tomt hvis prisen er ukjent.</p>
+          <label className={styles.check}>
+            <input type="checkbox" checked={included} onChange={event => { setIncluded(event.target.checked); setCopied(false); }} />
+            <span>Tomten er allerede inkludert i boligprisen</span>
+          </label>
+          <div className={styles.costs}>
+            {costs.map(([label], index) => included && index === 0 ? null : (
+              <div key={label}>
+                <label htmlFor={"cost-" + index}>{label} (€)</label>
+                <input type="text" inputMode="numeric" id={"cost-" + index} value={amounts[index]} placeholder="Ikke medregnet"
+                  onChange={event => {
+                    const value = event.target.value.replace(/\s/g, "");
+                    if (!/^\d{0,9}$/.test(value)) return;
+                    setAmounts(current => current.map((old, i) => i === index ? value : old));
+                    setCopied(false);
+                  }} />
+              </div>
+            ))}
+          </div>
+          <div className={styles.subtotal} role="status">
+            <strong>Sum oppgitte beløp · {project.total}</strong>
+            {project.missing.length > 0 && <p>Ikke medregnet – {project.missing.join(", ").toLowerCase()}.</p>}
+          </div>
+          <p className={styles.hint}>Dette er et regneeksempel. Be om et spesifisert tilbud og sjekk hva som inngår før du legger til egne kostnader. Beløpene påvirker ikke tomtesøket.</p>
+          <button type="button" className={styles.restore} onClick={() => { setAmounts(exampleBudget); setIncluded(false); setCopied(false); }}>Tilbakestill regneeksempelet</button>
         </div>
       </section>
       <aside className={styles.result} aria-live="polite">
@@ -211,6 +248,7 @@ export function EcoLifePlanner() {
           <div><dt>Viktigst i hverdagen</dt><dd>{focus}</dd></div>
           <div><dt>{scenario} · ønsket grunnflate</dt><dd>{sizes[0]} av {maxFootprint} m² i eksempelet</dd></div>
           <div><dt>Minste tomtestørrelse</dt><dd>{minArea.toLocaleString("nb-NO")} m²</dd></div>
+          <div><dt>Budsjett · oppgitte beløp</dt><dd>{project.total}{project.missing.length > 0 ? " + uavklarte poster" : ""}</dd></div>
           <div><dt>Energi</dt><dd>{energyLabels[energy]}</dd></div>
           <div><dt>Bruksønsker</dt><dd>{selectedGoals.join(", ") || "Ingen valgt ennå"}</dd></div>
         </dl>
