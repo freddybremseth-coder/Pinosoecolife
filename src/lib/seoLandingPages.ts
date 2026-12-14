@@ -99,13 +99,13 @@ export const seoLandingPages: SeoLandingPage[] = [
       },
     ],
     related: [
-      { label: "Hvordan er livet i Pinoso?", href: "/livet-i-innlandet/pinoso" },
+      { label: "Hvordan er livet i Pinoso?", href: "/omrader/pinoso" },
       { label: "Se aktuelle boliger", href: "/eiendommer?area=Pinoso" },
       { label: "Se aktuelle tomter", href: "/tomter?q=Pinoso" },
       { label: "Kjøpsprosessen", href: "/kjopsprosessen" },
     ],
     primaryCta: { label: "Se boliger i Pinoso", href: "/eiendommer?area=Pinoso" },
-    secondaryCta: { label: "Utforsk Pinoso", href: "/livet-i-innlandet/pinoso" },
+    secondaryCta: { label: "Utforsk Pinoso", href: "/omrader/pinoso" },
   },
   {
     slug: "nybygg-i-pinoso",
@@ -176,7 +176,7 @@ export const seoLandingPages: SeoLandingPage[] = [
       { label: "Tomt i Pinoso", href: "/kjopsprosessen/kjope-tomt-i-spania" },
       { label: "Bygge hus i Pinoso", href: "/kjopsprosessen/bygge-hus-i-spania" },
       { label: "Aktuelle tomter", href: "/tomter?q=Pinoso" },
-      { label: "Livet i Pinoso", href: "/livet-i-innlandet/pinoso" },
+      { label: "Livet i Pinoso", href: "/omrader/pinoso" },
     ],
     primaryCta: { label: "Se tomter i Pinoso", href: "/tomter?q=Pinoso" },
     secondaryCta: { label: "Se aktuelle boliger", href: "/eiendommer?area=Pinoso" },
@@ -255,7 +255,7 @@ export const seoLandingPages: SeoLandingPage[] = [
       { label: "Kjøpsprosessen", href: "/kjopsprosessen" },
     ],
     primaryCta: { label: "Se aktuelle tomter", href: "/tomter?q=Pinoso" },
-    secondaryCta: { label: "Slik er livet i Pinoso", href: "/livet-i-innlandet/pinoso" },
+    secondaryCta: { label: "Slik er livet i Pinoso", href: "/omrader/pinoso" },
   },
   {
     slug: "bygge-hus-i-pinoso",
@@ -395,12 +395,12 @@ export const seoLandingPages: SeoLandingPage[] = [
       },
     ],
     related: [
-      { label: "Sammenlign alle Eco Life-områdene", href: "/livet-i-innlandet" },
+      { label: "Sammenlign alle Eco Life-områdene", href: "/omrader" },
       { label: "Se boliger i innlandet", href: "/eiendommer" },
       { label: "Se aktuelle tomter", href: "/tomter" },
       { label: "Områdeoversikt", href: "/omrader" },
     ],
-    primaryCta: { label: "Sammenlign områdene", href: "/livet-i-innlandet" },
+    primaryCta: { label: "Sammenlign områdene", href: "/omrader" },
     secondaryCta: { label: "Se boliger", href: "/eiendommer" },
   },
   {
@@ -474,7 +474,7 @@ export const seoLandingPages: SeoLandingPage[] = [
       { label: "Se tomter", href: "/tomter" },
     ],
     primaryCta: { label: "Se innlandsboliger", href: "/eiendommer" },
-    secondaryCta: { label: "Sammenlign områder", href: "/livet-i-innlandet" },
+    secondaryCta: { label: "Sammenlign områder", href: "/omrader" },
   },
 ];
 
