@@ -1,3 +1,4 @@
+import { publishedInventory, areaInventory } from "@/components/AreaPlots";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { Footer } from "@/components/Footer";
@@ -12,7 +13,8 @@ export const metadata = {
   alternates: { canonical: "/omrader" },
 };
 
-export default function AreasPage() {
+export default async function AreasPage() {
+  const inventory = await publishedInventory();
   return (
     <main>
       <SiteHeader />
@@ -24,12 +26,13 @@ export default function AreasPage() {
           <p className={styles.heroCopy}>
             Start med stedet og hverdagen. Her kan du lese om {ecoLifeAreas.length} ulike områder –
             fra vinmarkene rundt Pinoso til fjellandsbyer og byer med enkel hverdagslogistikk.
-            Først når du finner et sted du liker, ser vi på aktuell tomt eller bolig.
+            Velg et sted for å se hvilke tomter som er publisert der.
           </p>
           <div className={styles.heroActions}>
             <a className={styles.primaryAction} href="#finn-livsstil">
               Finn din type innland <ArrowRight size={17} />
             </a>
+            <Link className={styles.secondaryAction} href="/tomter">Se alle tomter</Link>
             <Link className={styles.secondaryAction} href="/eiendommer">Se aktuelle boliger</Link>
           </div>
         </div>
@@ -81,8 +84,10 @@ export default function AreasPage() {
             </Link>
           </div>
           <nav className={styles.groupGrid} aria-label={`Les om områder: ${group.title}`}>
-            {ecoLifeAreas.filter((area) => area.zone === group.key).map((area) => (
-              <Link className={styles.groupCard} href={`/livet-i-innlandet/${area.slug}`} key={area.slug}>
+            {ecoLifeAreas.filter((area) => area.zone === group.key).map((area) => {
+              const count = areaInventory(inventory,area.slug)?.length;
+              return <div className={styles.groupCard} key={area.slug}>
+                <Link href={`/livet-i-innlandet/${area.slug}`}>
                 <div>
                   <img
                     src={area.photo}
@@ -95,8 +100,12 @@ export default function AreasPage() {
                   <p>{area.summary}</p>
                 </div>
                 <span>Les om livet i {area.name} <ArrowRight size={16} /></span>
-              </Link>
-            ))}
+                </Link>
+                {count ? <Link className={styles.localPlots} href={`/livet-i-innlandet/${area.slug}#tomter`}>
+                  {count} {count===1?"tomt":"tomter"} i {area.name} <ArrowRight size={16}/>
+                </Link> : null}
+              </div>;
+            })}
           </nav>
         </section>
       ))}

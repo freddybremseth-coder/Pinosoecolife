@@ -1,3 +1,6 @@
+import type { LandPlot } from "./planning/plot-listings";
+export type { LandPlot } from "./planning/plot-listings";
+
 export type Property = {
   id?: string;
   ref?: string;
@@ -67,40 +70,6 @@ export type AreaProfile = {
   website_visible?: boolean | null;
   is_public?: boolean | null;
   published?: boolean | null;
-};
-
-export type LandPlot = {
-  id?: string;
-  plot_number?: string;
-  plotNumber?: string;
-  area?: number;
-  price?: number;
-  location?: string;
-  municipality?: string;
-  zoning?: string;
-  water?: boolean;
-  electricity?: boolean;
-  slope?: string;
-  road_access?: boolean;
-  roadAccess?: boolean;
-  notes?: string;
-  lat?: number;
-  lng?: number;
-  source?: string;
-  website_published?: boolean | null;
-  cadastral_reference?: string;
-  cadastralReference?: string;
-  referencia_catastral?: string;
-  referenciaCatastral?: string;
-  catastro_ref?: string;
-  catastroRef?: string;
-  polygon?: string | number;
-  poligono?: string | number;
-  polígono?: string | number;
-  parcel?: string | number;
-  parcela?: string | number;
-  registry_number?: string;
-  finca_registral?: string;
 };
 
 export type LeadPayload = {
@@ -478,21 +447,26 @@ export async function getAreaProfiles(): Promise<AreaProfile[]> {
   }
 }
 
-export async function getLandPlots(): Promise<LandPlot[]> {
+export async function loadLandPlots(): Promise<LandPlot[] | null> {
   try {
     const url = new URL("/api/plots", REALTYFLOW_BASE);
     url.searchParams.set("brandId", REALTYFLOW_BRAND_ID);
 
     const res = await fetch(url.toString(), {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(6000),
       headers: { Accept: "application/json" },
     });
-    if (!res.ok) return [];
+    if (!res.ok) return null;
     const data = await res.json();
-    return Array.isArray(data.plots) ? (data.plots as LandPlot[]) : [];
+    return Array.isArray(data.plots) ? (data.plots as LandPlot[]) : null;
   } catch {
-    return [];
+    return null;
   }
+}
+
+export async function getLandPlots(): Promise<LandPlot[]> {
+  return (await loadLandPlots()) ?? [];
 }
 
 export async function getProperty(id: string): Promise<Property | null> {

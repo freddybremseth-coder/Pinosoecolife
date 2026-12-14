@@ -12,25 +12,15 @@ import { ruralSigpacSearchFields } from "@/lib/planning/sigpac-search";
 import { hasPlanningSource } from "@/lib/planning/plot-planning";
 import { PlotEcoLifeStatus } from "@/components/PlotEcoLifeStatus";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getLandPlots, type LandPlot } from "@/lib/realtyflow";
+import { loadLandPlots } from "@/lib/realtyflow";
+import { getEcoLifeArea } from "@/lib/ecolife-areas";
+import {
+  formatEuro, normalize, plotRef, getCatastroRef, getPolygon, getParcel, getPlotArea,
+  getSourceTextZoning, getPlotZoning, formatZoning, matchesPolygonParcel, plotText,
+  isPublicPlot, plotTown, matchesPlotArea, plotAnchor,
+} from "@/lib/planning/plot-listings";
 import styles from "./plots.module.css";
 
-
-type PlotWithCatastro = LandPlot & {
-  cadastral_reference?: string;
-  cadastralReference?: string;
-  referencia_catastral?: string;
-  referenciaCatastral?: string;
-  catastro_ref?: string;
-  catastroRef?: string;
-  polygon?: string | number;
-  poligono?: string | number;
-  polígono?: string | number;
-  parcel?: string | number;
-  parcela?: string | number;
-  registry_number?: string;
-  finca_registral?: string;
-};
 
 export async function generateMetadata({
   searchParams,
@@ -40,7 +30,7 @@ export async function generateMetadata({
   const params = await searchParams;
   // Only genuine search/filter parameters should make a listing non-indexable.
   // Tracking and Vercel share parameters must not change SEO metadata.
-  const filterKeys = ["q","minArea","maxPrice","zoning","polygon","parcel"] as const;
+  const filterKeys = ["q","sted","minArea","maxPrice","zoning","polygon","parcel"] as const;
   const isFiltered = filterKeys.some((key) => {
     const value = params[key];
     return Array.isArray(value) ? value.some(Boolean) : Boolean(value);
@@ -55,215 +45,15 @@ export async function generateMetadata({
   };
 }
 
-function formatEuro(value?: number) {
-  if (!value) return "Pris på forespørsel";
-  return new Intl.NumberFormat("nb-NO", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
-}
-
-function normalize(value?: string | number) {
-  return String(value || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
-function normalizeNumber(value?: string | number) {
-  return String(value || "").replace(/[^0-9]/g, "").replace(/^0+/, "");
-}
-
-function plotRef(plot: PlotWithCatastro) {
-  return plot.plot_number || plot.plotNumber || plot.id || "Tomt";
-}
-
-function getCatastroRef(plot: PlotWithCatastro) {
-  return identifyPlot(plot).displayReference || "";
-}
-function getPolygon(plot: PlotWithCatastro) {
-  return ruralSigpacSearchFields(identifyPlot(plot).parcelReference)?.polygon || "";
-}
-function getParcel(plot: PlotWithCatastro) {
-  return ruralSigpacSearchFields(identifyPlot(plot).parcelReference)?.parcel || "";
-}
-
-function parseSourceArea(notes?: string) {
-  if (!notes) return 0;
-  const matches = Array.from(notes.matchAll(/(\d{1,3}(?:[.\s-]\d{3})+|\d{4,6})\s*m(?:²|2)/gi));
-  const values = matches
-    .map((match) => Number(String(match[1] || "").replace(/[.\s-]/g, "")))
-    .filter((value) => Number.isFinite(value) && value > 0);
-  return values.length ? Math.max(...values) : 0;
-}
-
-function getPlotArea(plot: PlotWithCatastro) {
-  const importedArea = Number(plot.area || 0);
-  const sourceArea = parseSourceArea(plot.notes);
-
-  if (!sourceArea) return importedArea;
-  if (!importedArea) return sourceArea;
-  if (importedArea < 1000 && sourceArea >= 1000) return sourceArea;
-  if (sourceArea >= importedArea * 5) return sourceArea;
-  return importedArea;
-}
-
-function getSourceTextZoning(plot: PlotWithCatastro) {
-  const sourceText = normalize([plotRef(plot), plot.location, plot.notes].filter(Boolean).join(" "));
-  if (/\burbanizable\b/.test(sourceText)) return "urbanizable";
-  if (/\burbano\b|\burbana\b/.test(sourceText)) return "urbano";
-  if (/\brustico\b|\brustica\b/.test(sourceText)) return "rustico";
-  return "";
-}
-
-function getPlotZoning(plot: PlotWithCatastro) {
-  return getSourceTextZoning(plot) || normalize(plot.zoning) || "";
-}
-
-function formatZoning(plot: PlotWithCatastro) {
-  const zoning = getPlotZoning(plot);
-  if (zoning === "rustico") return "Rústico";
-  if (zoning === "urbano") return "Urbano";
-  if (zoning === "urbanizable") return "Urbanizable";
-  return plot.zoning || "Ikke oppgitt";
-}
-
-function matchesPolygonParcel(plot: PlotWithCatastro, polygon?: string, parcel?: string) {
-  const selectedPolygon = normalizeNumber(polygon);
-  const selectedParcel = normalizeNumber(parcel);
-  if (!selectedPolygon && !selectedParcel) return true;
-
-  const plotPolygon = normalizeNumber(getPolygon(plot));
-  const plotParcel = normalizeNumber(getParcel(plot));
-  return (!selectedPolygon || plotPolygon === selectedPolygon) && (!selectedParcel || plotParcel === selectedParcel);
-}
-
-function getCatastroUrl(plot: PlotWithCatastro) {
-  const params = new URLSearchParams();
-  const ref = getCatastroRef(plot);
-
-  if (ref) params.set("refcat", ref);
-  if (!ref && plot.lat && plot.lng) {
-    params.set("lat", String(plot.lat));
-    params.set("lng", String(plot.lng));
-  }
-
-  return params.toString() ? `/api/catastro/redirect?${params.toString()}` : "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx";
-}
-
-const ecoLifePlotTerms = [
-  "pinoso",
-  "pinosos",
-  "el pinos",
-  "monovar",
-  "la romana",
-  "hondon",
-  "aspe",
-  "novelda",
-  "monforte",
-  "monforte del cid",
-  "biar",
-  "villena",
-  "sax",
-  "jumilla",
-  "altiplano",
-  "barbarroja",
-  "barba-roja",
-  "font del llop",
-  "alenda golf",
-  "ubeda",
-  "culebron",
-  "lel",
-  "encebras",
-  "raspay",
-  "casas pastor",
-  "rodriguillo",
-  "el prado",
-  "herrada",
-  "paredon",
-  "canada del trigo",
-];
-
-const ecoLifeCadastralPrefixes = [
-  "03105",
-  "03089",
-  "03114",
-  "03077",
-  "03078",
-  "03019",
-  "03093",
-  "03088",
-  "03043",
-  "03140",
-  "03123",
-  "30022",
-];
-
-const outsideEcoLifeTerms = [
-  "benissa",
-  "calpe",
-  "altea",
-  "el campello",
-  "campello",
-  "busot",
-  "crevillent",
-  "elche",
-  "matola",
-  "balsares",
-  "torrellano",
-  "las bayas",
-  "baya alta",
-  "asprillas",
-  "daimes",
-];
-
-const inactivePlotTerms = ["sold", "solgt", "vendido", "vendida", "vendidos", "vendidas", "reservado", "reservada", "reserved", "reservert", "on hold", "on_hold", "kjopt", "kjøpt"];
-
-function plotText(plot: PlotWithCatastro) {
-  return normalize(
-    [
-      plotRef(plot),
-      plot.location,
-      plot.municipality,
-      identifyPlot(plot).municipality,
-      plot.zoning,
-      plot.notes,
-      getCatastroRef(plot),
-      getPolygon(plot),
-      getParcel(plot),
-      plot.registry_number,
-      plot.finca_registral,
-    ]
-      .filter(Boolean)
-      .join(" "),
-  );
-}
-
-function isInactivePlot(plot: PlotWithCatastro) {
-  const haystack = plotText(plot);
-  return inactivePlotTerms.some((term) => haystack.includes(term));
-}
-
-function isEcoLifeAreaPlot(plot: PlotWithCatastro) {
-  // Google My Maps/KML plots were all confirmed by the owner as suitable for Pinoso Eco Life,
-  // including Elche and Mutxamel. Do not apply the older municipality blacklist to this source.
-  const source = normalize(plot.source);
-  if (source === "kml" || source === "google_my_maps_kmz") return true;
-
-  const haystack = plotText(plot);
-  if (outsideEcoLifeTerms.some((term) => haystack.includes(normalize(term)))) return false;
-
-  const termMatch = ecoLifePlotTerms.some((term) => haystack.includes(normalize(term)));
-  const catastroRef = getCatastroRef(plot);
-  const cadastralMatch = ecoLifeCadastralPrefixes.some((prefix) => catastroRef.startsWith(prefix));
-  return termMatch || cadastralMatch;
-}
-
 export default async function PlotsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; minArea?: string; maxPrice?: string; zoning?: string; polygon?: string; parcel?: string; source?: string }>;
+  searchParams: Promise<{ sted?: string; q?: string; minArea?: string; maxPrice?: string; zoning?: string; polygon?: string; parcel?: string; source?: string }>;
 }) {
   const params = await searchParams;
-  const plots = (await getLandPlots()) as PlotWithCatastro[];
+  const plots = await loadLandPlots();
+  const place = typeof params.sted === "string" ? params.sted : "";
+  const placeName = getEcoLifeArea(place)?.name || (place === "aspe-monforte" ? "Aspe, Monforte del Cid og Novelda" : "");
   const q = normalize(params.q);
   const minArea = Number(params.minArea || 0);
   const maxPrice = Number(params.maxPrice || 0);
@@ -272,14 +62,11 @@ export default async function PlotsPage({
   const parcel = params.parcel || "";
   const fromEcoLifePlanner = params.source === "ecolife";
 
-  // Defense in depth: never render an unpublished RealtyFlow record even if
-  // upstream filtering changes or a cached API response contains draft data.
-  const publishedPlots = plots.filter(
-    (plot) => plot.website_published !== false && isEcoLifeAreaPlot(plot) && !isInactivePlot(plot),
-  );
+  const publishedPlots = (plots ?? []).filter(isPublicPlot);
   const filtered = publishedPlots.filter((plot) => {
     const haystack = plotText(plot);
     return (
+      (!place || (placeName && matchesPlotArea(plotTown(plot),place))) &&
       (!q || haystack.includes(q)) &&
       matchesPolygonParcel(plot, polygon, parcel) &&
       (!zoning || getPlotZoning(plot) === zoning) &&
@@ -319,15 +106,21 @@ export default async function PlotsPage({
       </section>
 
       <div className={styles.filterShell}>
+        {place && <div className={styles.placeFilter}><strong>Tomter i {placeName || "ukjent område"}</strong><Link href="/tomter">Vis alle områder ×</Link></div>}
         <form className={styles.filters} action="/tomter">
+          {place && <input type="hidden" name="sted" value={place} />}
           {fromEcoLifePlanner && <input type="hidden" name="source" value="ecolife" />}
           <input name="q" defaultValue={params.q || ""} placeholder="Søk område, ref eller Catastro" />
           <input name="polygon" defaultValue={params.polygon || ""} placeholder="Polígono" inputMode="numeric" />
           <input name="parcel" defaultValue={params.parcel || ""} placeholder="Parcela" inputMode="numeric" />
           <select name="minArea" defaultValue={params.minArea || ""}>
             <option value="">Areal fra</option>
+            <option value="300">300 m²</option>
+            <option value="500">500 m²</option>
             <option value="800">800 m²</option>
             <option value="1000">1 000 m²</option>
+            <option value="1500">1 500 m²</option>
+            <option value="2000">2 000 m²</option>
             <option value="5000">5 000 m²</option>
             <option value="10000">10 000 m²</option>
             <option value="15000">15 000 m²</option>
@@ -359,7 +152,7 @@ export default async function PlotsPage({
           <div>
             <p className={styles.eyebrow}>Ditt Eco Life-søk</p>
             <h2>Dette er en første sortering, ikke en godkjent tomtematch.</h2>
-            <p>Listen viser tomter med oppgitt areal fra {minArea.toLocaleString("nb-NO")} m²{maxPrice ? ` og pris opptil ${maxPrice.toLocaleString("nb-NO")} €` : ""}. Tilgang til vann og strøm, byggbarhet, dyrking og dyrehold er ikke vurdert som en del av treffene. Disse forholdene må dokumenteres for hver tomt.</p>
+            <p>Søket gjelder {zoning==="urbano"?"urbane tomter":zoning==="rustico"?"rustikke tomter":"tomter"} med oppgitt areal fra {minArea.toLocaleString("nb-NO")} m²{maxPrice ? ` og pris opptil ${maxPrice.toLocaleString("nb-NO")} €` : ""}. Tilgang til vann og strøm, byggbarhet, dyrking og dyrehold er ikke vurdert som en del av treffene. Disse forholdene må dokumenteres for hver tomt.</p>
           </div>
           <Link href="/selvforsynt-liv/planlegger">Endre Eco Life-planen <ArrowRight size={17} /></Link>
         </section>
@@ -398,7 +191,7 @@ export default async function PlotsPage({
         <CatastroSummary withCatastro={withCatastro.length} mapped={mapped.length} total={filtered.length} />
       </div>
 
-      <section className={styles.workspace}>
+      <section id="treff" className={styles.workspace}>
         <div className={styles.mapPanel}>
           <div className={styles.mapHeader}>
             <strong>Kart</strong>
@@ -409,11 +202,11 @@ export default async function PlotsPage({
 
         <div className={styles.list}>
           <div className={styles.resultsHeader}>
-            <h2 className={styles.resultsTitle}>{filtered.length} tomter</h2>
+            <h2 className={styles.resultsTitle}>{plots ? filtered.length + (filtered.length===1?" tomt":" tomter") : "Tomter er midlertidig utilgjengelige"}{placeName ? " i "+placeName : ""}</h2>
             <p className={styles.resultsMeta}>{withCatastro.length} med Catastro-data · {planningContextCount} med kommunalt kildemateriale (ikke bekreftet tomtesone)</p>
           </div>
 
-          {filtered.length === 0 && (
+          {plots && filtered.length === 0 && (
             <article className={styles.empty}>
               <h2>Ingen tomter traff disse filtrene.</h2>
               <p>Prøv et annet område eller et bredere pris-/arealfilter. Du kan også kontakte oss hvis du vil at vi skal lete etter en bestemt type tomt.</p>
@@ -430,7 +223,7 @@ export default async function PlotsPage({
             const plotArea = getPlotArea(plot);
 
             return (
-              <article className={styles.card} id={`plot-${plot.id || encodeURIComponent(plotRef(plot))}`} key={plot.id || plotRef(plot)}>
+              <article className={styles.card} id={plotAnchor(plot)} key={plot.id || plotRef(plot)}>
                 <div className={styles.cardTop}>
                   <div>
                     <p className={styles.cardLocation}>{identity.municipality || plot.municipality || plot.location || "Innlandet"}</p>

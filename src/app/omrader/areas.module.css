@@ -532,3 +532,7 @@
     transition: none;
   }
 }
+.groupCard>a:first-child {display:flex;flex-direction:column;gap:18px;flex:1;justify-content:space-between}
+.groupCard>a:first-child:hover strong {text-decoration:underline;text-underline-offset:5px}
+.localPlots {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;border-radius:10px;background:#e6eedf;color:#25442d;font-weight:700;font-size:.94rem}
+.localPlots:hover {background:#d6e5cb}

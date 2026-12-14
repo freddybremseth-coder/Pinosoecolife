@@ -1,3 +1,4 @@
+import { AreaPlots, areaInventory, publishedInventory, areaPlotLink } from "@/components/AreaPlots";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -83,7 +84,8 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
     const guide = selfSufficientTopics.find((topic) => topic.slug === guideSlug);
     return guide ? [guide] : [];
   });
-  const publishedPosts = await fetchPublishedPosts("magasin");
+  const [publishedPosts,inventory] = await Promise.all([fetchPublishedPosts("magasin"),publishedInventory()]);
+  const plots = areaInventory(inventory,area.slug);
   const relevantArticleSlugs = getAreaArticleSlugs(area.slug, 4);
   const relevantArticles = relevantArticleSlugs.flatMap((articleSlug) => {
     const post = publishedPosts.find((candidate) => candidate.slug === articleSlug);
@@ -154,6 +156,7 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
           <p className={styles.heroEyebrow}>{area.region} · {area.eyebrow}</p>
           <h1 className={styles.heroTitle}>Livet i {area.name}</h1>
           <p className={styles.heroLead}>{area.summary}</p>
+          {plots && plots.length>0 && <a className={styles.localJump} href="#tomter">Se {plots.length} {plots.length===1?"tomt":"tomter"} i {area.name} ↓</a>}
         </div>
       </section>
 
@@ -169,6 +172,8 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
           ))}
         </aside>
       </section>
+
+      <AreaPlots slug={area.slug} name={area.name} plots={plots}/>
 
       {areaFacts && (
         <section className={factStyles.buyerSection} aria-labelledby="area-local-facts">
@@ -318,7 +323,7 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
           <p>Start med stedet og hverdagen. Deretter kan vi vurdere tomt eller bolig mot behov, budsjett og lokale rammer.</p>
         </div>
         <div className={styles.actionLinks}>
-          <Link href={`/tomter?q=${primarySearch}`}>Se tomter <ArrowRight size={17} /></Link>
+          <Link prefetch={false} href={plots?.length ? areaPlotLink(area.slug)+"#treff" : "/tomter"}>{plots?.length ? "Se lokale tomter" : "Se alle tomter"} <ArrowRight size={17} /></Link>
           <Link href={`/eiendommer?area=${primarySearch}`}>Se boliger <ArrowRight size={17} /></Link>
           {area.slug === "pinoso" && <Link href="/bolig-i-pinoso">Guide: kjøpe bolig i Pinoso <ArrowRight size={17} /></Link>}
           <a href="#kontakt">Snakk med oss <ArrowRight size={17} /></a>

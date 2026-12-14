@@ -849,3 +849,5 @@
     margin: -40px auto 48px;
   }
 }
+.localJump {display:inline-flex;align-items:center;margin-top:24px;padding:13px 22px;background:#e6eedf;border-radius:30px;color:#213b28;font-weight:700}
+.localJump:hover {background:white}
