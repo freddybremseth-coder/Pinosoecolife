@@ -28,7 +28,6 @@ export function PropertyCard({ property, priority = false }: { property: Propert
     property.bedrooms ? `${property.bedrooms} soverom` : "",
     property.bathrooms ? `${property.bathrooms} bad` : "",
     getPropertyArea(property) ? `${getPropertyArea(property)} m² bolig` : "",
-    property.plot_size ? `${Number(property.plot_size).toLocaleString("nb-NO")} m² tomt` : "",
     property.pool === true ? "Basseng" : "",
   ].filter(Boolean);
 
@@ -60,6 +59,7 @@ export function PropertyCard({ property, priority = false }: { property: Propert
           {pricing.totalHouseAndPlot !== null && (
             <p className={styles.priceBasis}>Bolig + tomt: {formatPrice(pricing.totalHouseAndPlot)} før skatter og andre tillegg</p>
           )}
+          {Number(property.plot_size) > 0 && <p className={styles.plotFact}>{Number(property.plot_size).toLocaleString("nb-NO")} m² tomt</p>}
           {facts.length > 0 && (
             <div className={styles.facts}>
               {facts.map((fact) => <span className={styles.fact} key={fact}>{fact}</span>)}
