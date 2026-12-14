@@ -27,7 +27,7 @@ export function Footer() {
             <Link href="/omrader">Områder</Link>
             <Link href="/eiendommer">Boliger</Link>
             <Link href="/tomter">Tomter</Link>
-            <Link href="/magasin">Magasin</Link>
+            <Link href="/magasin">Historier fra innlandet</Link>
             <Link href="/bolig-i-alicante-innland">Bolig i Alicante innland</Link>
           </nav>
 

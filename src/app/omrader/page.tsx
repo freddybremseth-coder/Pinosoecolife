@@ -8,7 +8,7 @@ import styles from "./areas.module.css";
 export const metadata = {
   title: "Innlandsområder",
   description:
-    "Les om 14 ulike steder i innlandet i Alicante og Murcia. Sammenlign hverdagsliv, natur, vinland, nærhet til tjenester og muligheter for tomt eller bolig.",
+    `Les om ${ecoLifeAreas.length} ulike steder i innlandet i Alicante og Murcia. Sammenlign hverdagsliv, natur, vinland, nærhet til tjenester og muligheter for tomt eller bolig.`,
   alternates: { canonical: "/omrader" },
 };
 
@@ -22,7 +22,7 @@ export default function AreasPage() {
           <p className={styles.eyebrow}>Områder i Alicante og Murcia</p>
           <h1>Hvilket innlandsliv passer deg?</h1>
           <p className={styles.heroCopy}>
-            Start med stedet og hverdagen. Her kan du lese om 14 ulike områder –
+            Start med stedet og hverdagen. Her kan du lese om {ecoLifeAreas.length} ulike områder –
             fra vinmarkene rundt Pinoso til fjellandsbyer og byer med enkel hverdagslogistikk.
             Først når du finner et sted du liker, ser vi på aktuell tomt eller bolig.
           </p>

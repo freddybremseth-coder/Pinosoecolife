@@ -63,7 +63,8 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(16px, 1.75vw, 28px);
+  gap: clamp(16px, 1.5vw, 26px);
+  white-space: nowrap;
 }
 
 .navLink {
@@ -109,8 +110,8 @@
   padding: 0 17px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: #e2edca;
+  color: #182b1e;
   font-size: 0.82rem;
   font-weight: 680;
   transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
@@ -120,7 +121,8 @@
 .cta:focus-visible,
 .ctaActive {
   border-color: rgba(255, 255, 255, 0.48);
-  background: rgba(255, 255, 255, 0.14);
+  background: #fff;
+  color: #182b1e;
 }
 
 .cta:hover {
@@ -143,7 +145,7 @@
   display: none;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1310px) {
   .brandLine {
     display: none;
   }

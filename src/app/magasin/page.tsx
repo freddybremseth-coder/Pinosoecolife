@@ -65,8 +65,8 @@ export default async function MagazinePage() {
       <section className={styles.magazineHero}>
         <div className={styles.magazineIntro}>
           <div>
-            <p className={styles.sectionEyebrow}>Pinoso Eco Life · Magasin</p>
-            <h1>Livet i innlandet</h1>
+            <p className={styles.sectionEyebrow}><Link href="/livet-i-innlandet">← Livet i innlandet</Link></p>
+            <h1>Historier fra innlandet</h1>
           </div>
           <p>
             Ikke bare guider om å kjøpe bolig. Her utforsker vi hva du faktisk kan gjøre med plassen: roligere hverdager, kjøkkenhage, frukttrær, aktivitet, privatliv, landsbyliv – og hva som må sjekkes før drømmen blir et prosjekt.
@@ -147,7 +147,7 @@ export default async function MagazinePage() {
           <p>Les deg inn på hverdagen først. Deretter kan du sammenligne områder, aktuelle tomter og boliger med et tydeligere bilde av hva som faktisk passer.</p>
         </div>
         <div className={styles.actionLinks}>
-          <Link href="/livet-i-innlandet">Sammenlign områdene <ArrowRight size={17} /></Link>
+          <Link href="/omrader">Sammenlign områdene <ArrowRight size={17} /></Link>
           <Link href="/bolig-i-pinoso">Guide til bolig i Pinoso <ArrowRight size={17} /></Link>
           <Link href="/tomt-i-pinoso">Guide til tomt i Pinoso <ArrowRight size={17} /></Link>
           <Link href="/#kontakt">Fortell oss hva du ser etter <ArrowRight size={17} /></Link>

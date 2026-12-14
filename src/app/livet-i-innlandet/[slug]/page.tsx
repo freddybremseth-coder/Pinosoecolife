@@ -342,7 +342,7 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
       </section>
 
       <section className={styles.contentSection}>
-        <Link className={styles.editorialLink} href="/livet-i-innlandet"><ArrowLeft size={16} /> Se alle Eco Life-områder</Link>
+        <Link className={styles.editorialLink} href="/omrader"><ArrowLeft size={16} /> Se alle Eco Life-områder</Link>
       </section>
 
       <Footer />

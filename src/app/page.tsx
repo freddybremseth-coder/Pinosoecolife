@@ -17,10 +17,10 @@ export default async function Home() {
 
   const intentPaths = [
     {
-      label: "Jeg vil forstå områdene først",
-      text: "Sammenlign Pinoso, Biar, Hondón, Aspe, Villena, Jumilla og andre steder ut fra hverdagen du ønsker.",
+      label: "Jeg vil utforske livet i innlandet",
+      text: "Oppdag landsbyliv, egen dyrking og historiene fra olivenlunden i Biar.",
       href: "/livet-i-innlandet",
-      action: "Sammenlign områdene",
+      action: "Se historier og guider",
     },
     {
       label: "Jeg vil finne en bolig",
@@ -243,7 +243,7 @@ export default async function Home() {
             <Link className="text-button" href="/tomter">
               Se tomter <MapPinned size={18} />
             </Link>
-            <Link className="text-button" href="/livet-i-innlandet">
+            <Link className="text-button" href="/omrader">
               Sammenlign områdene <Leaf size={18} />
             </Link>
           </div>
@@ -301,7 +301,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <SocialFeed limit={3} />
+      <SocialFeed limit={3} inspiration />
       <Footer />
     </main>
   );

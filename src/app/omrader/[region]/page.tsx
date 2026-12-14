@@ -135,7 +135,7 @@ export default async function RegionPage({ params }: { params: Promise<{ region:
             <Link className={styles.secondaryAction} href={`/tomter?q=${encodeURIComponent(selected.label)}`}>
               Se tomter
             </Link>
-            <Link className={styles.secondaryAction} href="/livet-i-innlandet">
+            <Link className={styles.secondaryAction} href="/omrader">
               Sammenlign flere områder
             </Link>
           </div>

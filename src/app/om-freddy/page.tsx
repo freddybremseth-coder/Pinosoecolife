@@ -176,7 +176,7 @@ export default function AboutFreddyPage() {
           </p>
         </div>
         <div className={styles.actionLinks}>
-          <Link href="/livet-i-innlandet">Sammenlign områdene <ArrowRight size={17} /></Link>
+          <Link href="/omrader">Sammenlign områdene <ArrowRight size={17} /></Link>
           <Link href="/bolig-i-pinoso">Guide til bolig i Pinoso <ArrowRight size={17} /></Link>
           <Link href="/tomt-i-pinoso">Guide til tomt i Pinoso <ArrowRight size={17} /></Link>
           <Link href="/#kontakt">Kontakt Freddy <ArrowRight size={17} /></Link>

@@ -32,15 +32,30 @@ const guideLabels: Record<string, string> = {
   "vann": "Vann og vannforsyning",
 };
 
+const priorities = [
+  ["Landsbyliv og naboer", "Ta en tur fra huset til torget på en vanlig ukedag. Hvor går du, og hvor må du kjøre?", "landsby"],
+  ["Rom for egen dyrking", "Finn ut hvor det er sol, hvor vannet kommer fra og hvem som kan følge opp hagen når du er borte.", "vinland"],
+  ["Stille omgivelser og turer", "Gå en tur fra tomtegrensen og lytt etter trafikk. Undersøk adkomsten på regnværsdager.", "fjell"],
+  ["Kort vei til det praktiske", "Prøv hverdagsruten til butikk, helsetjenester og andre steder du bruker ofte.", "praktisk"],
+] as const;
+const uses = ["Hus, adkomst og uteplass","Frukttrær og oliven","Kjøkkenhage","Natur og øvrig areal"];
+const colors = ["#9a583a","#365a39","#b69436","#b5c5a5"];
+
 export function EcoLifePlanner() {
+  const [priority,setPriority] = useState(0);
+  const [allocation,setAllocation] = useState([10,20,5]);
+  const remaining = 100-allocation.reduce((sum,n)=>sum+n,0);
+  const shares = [...allocation,remaining];
+  const [focus,advice,zone] = priorities[priority];
   const [area, setArea] = useState("10000");
   const [energy, setEnergy] = useState<Energy>("hybrid");
-  const [goals, setGoals] = useState<Goal[]>(["garden", "natural"]);
+  const [goals, setGoals] = useState<Goal[]>(["garden", "orchard", "natural"]);
   const [water, setWater] = useState(true);
   const [budget, setBudget] = useState("");
   const [copied, setCopied] = useState(false);
 
   const minArea = Number(area);
+  const sizes = shares.map(value=>(minArea*value/100).toLocaleString("nb-NO")+" m²");
   const selectedGoals = goals.map((goal) => goalLabels[goal]);
   const checklist = [
     "Bekreftet planstatus og tillatt bruk for den konkrete tomten",
@@ -61,7 +76,11 @@ export function EcoLifePlanner() {
     ...(water ? ["vann"] : []),
   ])).slice(0, 5);
   const summary = [
-    "Min Eco Life-plan",
+    "Min Spaniadrøm – innlandet",
+    focus,
+    advice,
+    ...sizes.map((size,index)=>uses[index]+": "+size+" ("+shares[index]+" %)"),
+    "Skisse av ønsket bruk, ingen bekreftelse på hva som kan bygges.",
     `Ønsket tomt: minst ${minArea.toLocaleString("nb-NO")} m²`,
     `Energi: ${energyLabels[energy]}`,
     `Bruk av tomten: ${selectedGoals.join(", ") || "Ikke valgt"}`,
@@ -103,7 +122,30 @@ export function EcoLifePlanner() {
             <option value="30000">30 000 m²</option>
           </select>
           <p className={styles.hint}>Arealet er et søkekriterium – ingen garanti for at tomten er byggbar eller egnet til ønsket bruk.</p>
+          <label htmlFor="priority">Hva betyr mest i hverdagen?</label>
+          <select id="priority" value={priority} onChange={event=>{setPriority(Number(event.target.value));setCopied(false);}}>
+            {priorities.map(([title],index)=><option key={title} value={index}>{title}</option>)}
+          </select>
+          <p className={styles.hint}>{advice}</p>
+          <Link className={styles.areaLink} href={`/omrader#${zone}`}>Utforsk aktuelle steder →</Link>
         </div>
+        <fieldset className={styles.field}>
+          <legend>Fordel plassen på tomten</legend>
+          <div className={styles.land} aria-hidden="true">
+            {shares.map((share,index)=><span key={uses[index]} style={{width:share+"%",backgroundColor:colors[index]}}/>)}
+          </div>
+          {shares.map((share,index)=><div key={uses[index]} className={styles.allocation}>
+            <label htmlFor={index<3?"share-"+index:undefined}>
+              <span style={{backgroundColor:colors[index]}} aria-hidden="true"/>
+              {uses[index]} · {share} % · {sizes[index]}
+            </label>
+            {index<3 && <input id={"share-"+index} type="range" min="0" max={share+remaining} step="1" value={share}
+              aria-valuetext={share+" prosent, "+sizes[index]}
+              onChange={event=>{const amount=Number(event.target.value); setAllocation(allocation.map((v,i)=>i===index?amount:v)); setCopied(false);}}/>}
+          </div>)}
+          <p className={styles.hint}>Dette er en skisse av ønsket arealbruk. Resten går til natur og øvrig areal. Når alt er fordelt, kan du redusere én andel for å øke en annen. Skissen sier ingenting om tillatt bebyggelse.</p>
+          {allocation[1]>0 && <a className={styles.areaLink} href="https://www.donaanna.com/livet-pa-landet#min-lund">Beregn plass og tid for oliventrær hos Doña Anna ↗</a>}
+        </fieldset>
         <fieldset className={styles.field}>
           <legend>2. Hvordan vil du bruke tomten?</legend>
           {(Object.keys(goalLabels) as Goal[]).map((goal) => (
@@ -134,6 +176,7 @@ export function EcoLifePlanner() {
         <p className={styles.eyebrow}>Din foreløpige Eco Life-profil</p>
         <h2>Fra idé til konkrete krav</h2>
         <dl>
+          <div><dt>Viktigst i hverdagen</dt><dd>{focus}</dd></div>
           <div><dt>Minste tomtestørrelse</dt><dd>{minArea.toLocaleString("nb-NO")} m²</dd></div>
           <div><dt>Energi</dt><dd>{energyLabels[energy]}</dd></div>
           <div><dt>Bruksønsker</dt><dd>{selectedGoals.join(", ") || "Ingen valgt ennå"}</dd></div>
