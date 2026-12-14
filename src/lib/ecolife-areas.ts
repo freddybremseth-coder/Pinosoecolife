@@ -312,3 +312,8 @@ export const ecoLifeAreaGroups = [
 export function getEcoLifeArea(slug: string) {
   return ecoLifeAreas.find((area) => area.slug === slug) || null;
 }
+
+/** Public URL only; preserve inventory and content identifiers. */
+export function areaGuidePath(slug: string) {
+  return `/omrader/${slug === "hondon-dalene" ? "hondon-dalen" : slug}`;
+}
