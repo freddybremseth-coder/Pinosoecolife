@@ -13,7 +13,18 @@ const nextConfig = {
       "/tomt-i-pinoso", "/bygge-hus-i-pinoso", "/bolig-i-alicante-innland",
       "/villa-med-stor-tomt-i-spania", "/sitemap.xml", "/robots.txt",
     ];
+    const areaMoves = [
+      ...["pinoso","monovar","la-romana","hondon-dalene","hondon-de-las-nieves","aspe","novelda","monforte-del-cid","biar","villena","sax","jumilla","castalla","banyeres-de-mariola","busot"].map(slug => [
+        "/livet-i-innlandet/" + slug, "/omrader/" + (slug === "hondon-dalene" ? "hondon-dalen" : slug)
+      ]),
+      ["/omrader/aspe-monforte", "/omrader"],
+      ["/omrader/hondon-dalene", "/omrader/hondon-dalen"],
+    ];
     return [
+      ...areaMoves.flatMap(([source, destination]) => [
+        { source, has: [{ type: "host", value: "pinosoecolife\\.com" }], destination: "https://www.pinosoecolife.com" + destination, permanent: true },
+        { source, destination, permanent: true },
+      ]),
       { source: "/tomt-i-pinoso", has: [{ type: "host", value: "pinosoecolife\\.com" }], destination: "https://www.pinosoecolife.com/kjopsprosessen/kjope-tomt-i-spania", permanent: true },
       { source: "/tomt-i-pinoso", destination: "/kjopsprosessen/kjope-tomt-i-spania", permanent: true },
       ...["/bygge-hus-i-pinoso", "/nybygg-i-pinoso"].flatMap((source) => [

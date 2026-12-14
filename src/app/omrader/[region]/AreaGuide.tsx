@@ -2,13 +2,17 @@ import { AreaPlots, areaInventory, publishedInventory, areaPlotLink } from "@/co
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PropertyCard } from "@/components/PropertyCard";
+import { getProperties, fallbackProperties, propertyMatchesArea, propertyMatchesRegion } from "@/lib/realtyflow";
+import areaStyles from "../areas.module.css";
+import { areaGuidePath } from "@/lib/ecolife-areas";
 import { ArrowLeft, ArrowRight, Check, MapPin, Sprout } from "lucide-react";
 
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getAlternativeAreaSlugs, getAreaArticleSlugs } from "@/lib/ecolife-content-links";
-import { ecoLifeAreas, getEcoLifeArea } from "@/lib/ecolife-areas";
+import { getEcoLifeArea } from "@/lib/ecolife-areas";
 import { fetchPublishedPosts } from "@/lib/website-content";
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
 import styles from "../../ecolife-editorial.module.css";
@@ -38,22 +42,18 @@ const lifestyleContext = {
   },
 } as const;
 
-export function generateStaticParams() {
-  return ecoLifeAreas.map((area) => ({ slug: area.slug }));
-}
-
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+export async function areaGuideMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const area = getEcoLifeArea(slug);
   if (!area) return { title: "Område ikke funnet" };
   return {
     title: `${area.name}: bolig, tomt og livet i innlandet`,
     description: area.summary,
-    alternates: { canonical: `/livet-i-innlandet/${area.slug}` },
+    alternates: { canonical: areaGuidePath(area.slug) },
     openGraph: {
       title: `${area.name}: bolig, tomt og livet i innlandet`,
       description: area.summary,
-      url: `${BASE}/livet-i-innlandet/${area.slug}`,
+      url: `${BASE}${areaGuidePath(area.slug)}`,
       siteName: "Pinoso Eco Life",
       locale: "nb_NO",
       type: "website",
@@ -84,7 +84,10 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
     const guide = selfSufficientTopics.find((topic) => topic.slug === guideSlug);
     return guide ? [guide] : [];
   });
-  const [publishedPosts,inventory] = await Promise.all([fetchPublishedPosts("magasin"),publishedInventory()]);
+  const [publishedPosts, inventory, properties] = await Promise.all([fetchPublishedPosts("magasin"), publishedInventory(), getProperties(0)]);
+  const fallbackIds = new Set(fallbackProperties.map(property => property.id));
+  const localProperties = properties.filter(property => !fallbackIds.has(property.id) && (area.slug === "hondon-dalene" ? propertyMatchesRegion(property, "hondon-dalen") : area.searchTerms.some(term => propertyMatchesArea(property, term))));
+  const propertyHref = area.slug === "hondon-dalene" ? "/eiendommer?region=hondon-dalen" : `/eiendommer?area=${primarySearch}`;
   const plots = areaInventory(inventory,area.slug);
   const relevantArticleSlugs = getAreaArticleSlugs(area.slug, 4);
   const relevantArticles = relevantArticleSlugs.flatMap((articleSlug) => {
@@ -95,7 +98,7 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
     const candidate = getEcoLifeArea(areaSlug);
     return candidate ? [candidate] : [];
   });
-  const pageUrl = `${BASE}/livet-i-innlandet/${area.slug}`;
+  const pageUrl = `${BASE}${areaGuidePath(area.slug)}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -128,7 +131,7 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Forside", item: BASE },
-          { "@type": "ListItem", position: 2, name: "Livet i innlandet", item: `${BASE}/livet-i-innlandet` },
+          { "@type": "ListItem", position: 2, name: "Områder", item: `${BASE}/omrader` },
           { "@type": "ListItem", position: 3, name: area.name, item: pageUrl },
         ],
       },
@@ -146,13 +149,14 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
           <a
             href="https://commons.wikimedia.org/wiki/File:Castillo_de_Jumilla.jpg"
             target="_blank"
-            rel="noopener noreferrer license"
+            rel="nofollow noopener noreferrer license"
             style={{ position: "absolute", zIndex: 2, right: 16, bottom: 12, color: "#fff", fontSize: 11, textShadow: "0 1px 4px #000", opacity: 0.9 }}
           >
             Foto: Leire navagil / Wikimedia Commons · CC BY-SA 4.0
           </a>
         )}
         <div className={`${styles.heroInner} ${styles.heroInnerNarrow}`}>
+          <nav aria-label="Brødsmuler" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16, fontSize: "0.9rem" }}><Link href="/">Forside</Link><span aria-hidden="true">›</span><Link href="/omrader">Områder</Link><span aria-hidden="true">›</span><span aria-current="page">{area.name}</span></nav>
           <p className={styles.heroEyebrow}>{area.region} · {area.eyebrow}</p>
           <h1 className={styles.heroTitle}>Livet i {area.name}</h1>
           <p className={styles.heroLead}>{area.summary}</p>
@@ -206,7 +210,7 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
                   <span className={factStyles.smallNote} key={part.name}>{part.name}: {part.population.toLocaleString("nb-NO")} innbyggere</span>
                 ))}
                 <span className={factStyles.smallNote}>Offisielt folketall for kommunen, ikke bare sentrum eller boligområdet.</span>
-                <a className={factStyles.source} href={populationSource} target="_blank" rel="noopener noreferrer">Se offentlig statistikk ↗</a>
+                <a className={factStyles.source} href={populationSource} target="_blank" rel="nofollow noopener noreferrer">Se offentlig statistikk ↗</a>
               </div>
               <h3 className={factStyles.distanceHeading}>Hvor ligger stedet?</h3>
               <p className={factStyles.distanceIntro}>Omtrentlige avstander i luftlinje fra sentrum, <strong>ikke kjøreavstander eller reisetider</strong>. Åpne kjøreruten for å vurdere reisen fra området.</p>
@@ -214,7 +218,7 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
                 {AREA_ROUTE_DESTINATIONS.map((destination) => (
                   <li className={factStyles.distanceItem} key={destination.label}>
                     <span>{destination.label}: ca. {straightLineKm(areaFacts, destination)} km</span>
-                    <a href={areaDrivingDirections(areaFacts, destination)} target="_blank" rel="noopener noreferrer" aria-label={`Beregn kjørerute fra ${area.name} til ${destination.label}`}>Se kjørerute ↗</a>
+                    <a href={areaDrivingDirections(areaFacts, destination)} target="_blank" rel="nofollow noopener noreferrer" aria-label={`Beregn kjørerute fra ${area.name} til ${destination.label}`}>Se kjørerute ↗</a>
                   </li>
                 ))}
               </ul>
@@ -308,13 +312,29 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
                   <span className={styles.cardEyebrow}>{candidate.region}</span>
                   <h3>{candidate.name}</h3>
                   <p>{candidate.summary}</p>
-                  <Link className={styles.editorialLink} href={`/livet-i-innlandet/${candidate.slug}`}>Se livet i {candidate.name} <ArrowRight size={16} /></Link>
+                  <Link className={styles.editorialLink} href={areaGuidePath(candidate.slug)}>Se livet i {candidate.name} <ArrowRight size={16} /></Link>
                 </div>
               </article>
             ))}
           </div>
         </section>
       )}
+
+      <section className={areaStyles.section} id="boliger" aria-labelledby="local-properties">
+        <h2 id="local-properties" className={areaStyles.sectionTitle}>Boliger i {area.name}</h2>
+        <p className={areaStyles.sectionCopy}>Utforsk aktuelle boliger i området. Pris og tilgjengelighet må bekreftes før kjøp.</p>
+        {localProperties.length > 0 ? (
+          <div className={areaStyles.propertyGrid}>
+            {localProperties.slice(0, 6).map((property, index) => (
+              <PropertyCard key={property.id || property.ref || index} property={property} />
+            ))}
+          </div>
+        ) : <p>Ingen aktuelle boliger vises i dette utvalget akkurat nå. Kontakt oss gjerne for hjelp med å finne en bolig.</p>}
+        <div className={areaStyles.heroActions}>
+          <Link className={areaStyles.pillLink} href={propertyHref}>Se boligoversikten for {area.name} <ArrowRight size={16} /></Link>
+          {area.slug === "pinoso" && <Link className={areaStyles.pillLink} href="/eiendommer?region=pinoso">Se også boliger i Pinoso-regionen</Link>}
+        </div>
+      </section>
 
       <section className={styles.actionBand}>
         <div>
@@ -324,8 +344,8 @@ export default async function EcoLifeAreaPage({ params }: { params: Promise<Para
         </div>
         <div className={styles.actionLinks}>
           <Link prefetch={false} href={plots?.length ? areaPlotLink(area.slug)+"#treff" : "/tomter"}>{plots?.length ? "Se lokale tomter" : "Se alle tomter"} <ArrowRight size={17} /></Link>
-          <Link href={`/eiendommer?area=${primarySearch}`}>Se boliger <ArrowRight size={17} /></Link>
-          {area.slug === "pinoso" && <Link href="/bolig-i-pinoso">Guide: kjøpe bolig i Pinoso <ArrowRight size={17} /></Link>}
+          <Link href={propertyHref}>Se boliger <ArrowRight size={17} /></Link>
+          {area.slug === "pinoso" && <Link href="/kjopsprosessen/kjope-hus-i-spania">Guide: kjøpe hus i Spania <ArrowRight size={17} /></Link>}
           <a href="#kontakt">Snakk med oss <ArrowRight size={17} /></a>
         </div>
       </section>

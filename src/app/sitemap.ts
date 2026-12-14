@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { ecoLifeAreas } from "@/lib/ecolife-areas";
-import { fallbackProperties, getProperties, getPropertyRef, regions } from "@/lib/realtyflow";
+import { ecoLifeAreas, areaGuidePath } from "@/lib/ecolife-areas";
+import { fallbackProperties, getProperties, getPropertyRef } from "@/lib/realtyflow";
 import { seoLandingPages } from "@/lib/seoLandingPages";
 import { fetchPublishedPosts } from "@/lib/website-content";
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
@@ -17,7 +17,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/eiendommer",
     "/tomter",
     "/omrader",
-    ...regions.map((region) => `/omrader/${region.key}`),
     ...seoLandingPages.filter((page) => !["bolig-i-pinoso", "bygge-hus-i-pinoso", "nybygg-i-pinoso", "tomt-i-pinoso"].includes(page.slug)).map((page) => `/${page.slug}`),
     "/kjopsprosessen/kjope-hus-i-spania",
     "/kjopsprosessen/bygge-hus-i-spania",
@@ -46,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const ecoLifeAreaRoutes: MetadataRoute.Sitemap = ecoLifeAreas.map((area) => ({
-    url: `${baseUrl}/livet-i-innlandet/${area.slug}`,
+    url: `${baseUrl}${areaGuidePath(area.slug)}`,
     changeFrequency: "monthly",
     priority: 0.82,
   }));

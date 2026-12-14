@@ -17,12 +17,10 @@ const navLinks = [
 ];
 
 function isActivePath(pathname: string, href: string) {
-  // Individual area guides live under /livet-i-innlandet/[slug], but belong
-  // to the Områder navigation item rather than the lifestyle overview.
-  if (href === "/livet-i-innlandet") return pathname === href ||
+  if (href === "/livet-i-innlandet") return pathname === href || pathname.startsWith(href + "/") ||
     (pathname !== "/selvforsynt-liv/planlegger" && ["/magasin", "/selvforsynt-liv", "/livet-pa-landet"].some(root=>pathname === root || pathname.startsWith(root + "/")));
   if (href === "/om-oss") return pathname === href || pathname === "/om-freddy";
-  if (href === "/omrader") return pathname === href || pathname.startsWith("/livet-i-innlandet/");
+  if (href === "/omrader") return pathname === href || pathname.startsWith(href + "/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

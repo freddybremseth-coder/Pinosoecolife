@@ -4,13 +4,12 @@ import { ArrowRight, MapPin } from "lucide-react";
 
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
-import { ecoLifeAreaGroups, ecoLifeAreas } from "@/lib/ecolife-areas";
 import styles from "../ecolife-editorial.module.css";
 
 export const metadata = {
   title: "Livet i innlandet",
   description:
-    "Utforsk hvordan hverdagen kan se ut i Pinoso, Hondón, Aspe, La Romana, Biar, Villena, Jumilla og andre innlandsområder i Alicante og Murcia.",
+    "Utforsk hverdagsliv, lokale opplevelser, kultur og mulighetene ved å bo i det spanske innlandet i Alicante og Murcia.",
   alternates: { canonical: "/livet-i-innlandet" },
 };
 
@@ -26,7 +25,7 @@ export default function InlandLifePage() {
         "@id": `${pageUrl}#collection`,
         url: pageUrl,
         name: "Livet i innlandet – Pinoso Eco Life",
-        description: "Sammenlign Pinoso, Hondón, Aspe, La Romana, Biar, Villena, Jumilla og andre innlandsområder i Alicante og Murcia.",
+        description: "Utforsk hverdagsliv, lokale opplevelser, kultur og mulighetene ved å bo i det spanske innlandet i Alicante og Murcia.",
         inLanguage: "nb-NO",
         isPartOf: { "@id": "https://www.pinosoecolife.com/#website" },
         publisher: { "@id": "https://www.pinosoecolife.com/#organization" },
@@ -35,13 +34,8 @@ export default function InlandLifePage() {
       },
       {
         "@type": "ItemList",
-        name: "Eco Life-områder i Alicante og Murcia",
-        itemListElement: ecoLifeAreas.map((area, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          name: area.name,
-          url: `https://www.pinosoecolife.com/livet-i-innlandet/${area.slug}`,
-        })),
+        name: "Temaer for livet i innlandet",
+        itemListElement: ["/selvforsynt-liv", "/magasin", "/livet-pa-landet"].map((path, index) => ({ "@type": "ListItem", position: index + 1, url: "https://www.pinosoecolife.com" + path })),
       },
       {
         "@type": "BreadcrumbList",
@@ -110,17 +104,7 @@ export default function InlandLifePage() {
         <div className={hub.places}>
           <p className={styles.sectionEyebrow}>Alicante og Murcia</p>
           <h2>Hvor passer hverdagen din?</h2>
-          <Link href="/omrader">Sammenlign alle {ecoLifeAreas.length} områder →</Link>
-          <div className={hub.groups}>
-            {ecoLifeAreaGroups.map(group=>
-              <div id={group.key} key={group.key}>
-                <h3>{group.title}</h3>
-                {ecoLifeAreas.filter(area=>area.zone===group.key).map(area=>
-                  <Link key={area.slug} href={`/livet-i-innlandet/${area.slug}`}>{area.name}</Link>
-                )}
-              </div>
-            )}
-          </div>
+          <Link href="/omrader">Se alle områdeguider →</Link>
         </div>
       </section>
 

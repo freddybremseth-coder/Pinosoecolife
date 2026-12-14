@@ -76,14 +76,15 @@ test("buying process and area hubs expose WebPage, breadcrumbs and update signal
   assert.match(inland, /"@type": "CollectionPage"/);
   assert.match(inland, /"@type": "ItemList"/);
 
-  const detail = read("src/app/livet-i-innlandet/[slug]/page.tsx");
+  const detail = read("src/app/omrader/[region]/AreaGuide.tsx");
   assert.match(detail, /author: \{ "@id": "https:\/\/www\.freddybremseth\.com\/#person" \}/);
   assert.match(detail, /dateModified: "2026-10-02"/);
 
   const region = read("src/app/omrader/[region]/page.tsx");
-  assert.match(region, /"@type": "WebPage"/);
-  assert.match(region, /"@type": "ItemList"/);
-  assert.match(region, /"@type": "BreadcrumbList"/);
+  assert.match(detail, /"@type": "WebPage"/);
+  assert.match(detail, /"@type": "BreadcrumbList"/);
+  assert.match(region, /areaGuideMetadata/);
+  assert.match(region, /generateStaticParams/);
 });
 
 test("sitewide 2027 system, sitemap and project network stay connected", () => {
@@ -123,4 +124,41 @@ test("coastal Murcia inventory stays outside the Pinoso inland journey", () => {
     "torre de la horadada"
   ]) assert.ok(source.includes('"' + term + '"'), "missing coastal exclusion " + term);
   assert.match(source, /return inlandMatch && \(!coastalMatch \|\| explicitInland\);/);
+});
+
+
+test("geographic migration has exactly one canonical route and direct permanent redirects per area", async () => {
+  const { default: config } = await import("../next.config.mjs");
+  const rules = await config.redirects();
+  const data = read("src/lib/ecolife-areas.ts");
+  const slugs = [...data.matchAll(/^\s*slug: "([^"]+)",/gm)].map(match => match[1]);
+  assert.equal(slugs.length, 15);
+  const destinations = new Set();
+  for (const slug of slugs) {
+    const source = "/livet-i-innlandet/" + slug;
+    const destination = "/omrader/" + (slug === "hondon-dalene" ? "hondon-dalen" : slug);
+    const matches = rules.filter(rule => rule.source === source);
+    assert.equal(matches.length, 2, source);
+    assert.ok(matches.some(rule => rule.permanent && !rule.has && rule.destination === destination), source);
+    assert.ok(matches.some(rule => rule.permanent && rule.has?.some(h => h.type === "host") && rule.destination === "https://www.pinosoecolife.com" + destination), source);
+    assert.ok(!rules.some(rule => rule.source === destination), "redirect chain " + destination);
+    destinations.add(destination);
+  }
+  assert.equal(destinations.size, 15);
+  assert.ok(rules.some(rule => rule.source === "/omrader/aspe-monforte" && rule.destination === "/omrader" && rule.permanent));
+  const sitemap = read("src/app/sitemap.ts");
+  assert.ok(sitemap.includes("areaGuidePath(area.slug)"));
+  assert.ok(!sitemap.includes("regions.map"));
+  assert.ok(!sitemap.includes("/livet-i-innlandet/"));
+  const guide = read("src/app/omrader/[region]/AreaGuide.tsx");
+  assert.ok(guide.includes("canonical: areaGuidePath(area.slug)"));
+  assert.ok(guide.includes('name: "Områder"'));
+  assert.ok(guide.includes('aria-label="Brødsmuler"'));
+  assert.ok(guide.includes("localProperties.slice(0, 6)"));
+  assert.ok(guide.includes("!fallbackIds.has(property.id)"));
+  assert.ok(guide.includes("<AreaPlots"));
+  assert.ok(guide.includes("<ContactForm"));
+  for (const path of ["src/app/omrader/page.tsx", "src/app/livet-i-innlandet/page.tsx", "src/app/magasin/[slug]/page.tsx", "src/lib/seoLandingPages.ts"]) {
+    assert.ok(!read(path).includes("/livet-i-innlandet/"), "old geographic links in " + path);
+  }
 });
