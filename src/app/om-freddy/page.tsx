@@ -39,13 +39,13 @@ const personJsonLd = {
       url: `${BASE}/om-freddy`,
       name: "Freddy Bremseth – Pinoso Eco Life",
       mainEntity: { "@id": "https://www.freddybremseth.com/#person" },
-      dateModified: "2026-10-02",
+      dateModified: "2026-12-14",
     },
     {
       "@type": "Person",
       "@id": "https://www.freddybremseth.com/#person",
       name: "Freddy Bremseth",
-      jobTitle: "Eiendomsrådgiver",
+      jobTitle: "Grunnlegger og eiendomsrådgiver",
       url: "https://www.freddybremseth.com/",
       image: "https://www.zenecohomes.com/assets/freddy-bremseth.jpg",
       knowsLanguage: ["no", "en", "es"],
@@ -104,6 +104,10 @@ export default function AboutFreddyPage() {
         <div className={styles.storyCopy}>
           <p className={styles.sectionEyebrow}>Hvorfor Pinoso Eco Life?</p>
           <h2 className={styles.storyTitle}>Jeg kjenner forskjellen på å kjøpe en bolig og å velge et liv.</h2>
+          <p>
+            Jeg startet selskapene, utviklet konseptet for Pinoso Eco Life og fikk på plass avtalene med samarbeidspartnerne våre.
+            Jeg ville at vi skulle begynne hver samtale med å spørre hvordan du ønsker at en vanlig dag i Spania skal se ut.
+          </p>
           <p>
             Jeg har arbeidet med bolig i Spania over flere perioder og har selv stått på kjøpersiden når
             informasjon mangler, svarene er uklare og visningstiden er begrenset. Det har formet måten jeg
@@ -183,7 +187,7 @@ export default function AboutFreddyPage() {
         </div>
       </section>
 
-      <div className={styles.updatedNote}>Oppdatert 2. oktober 2026 · <a href="https://www.freddybremseth.com/">FreddyBremseth.com</a> er hovedprofilen.</div>
+      <div className={styles.updatedNote}>Oppdatert 14. desember 2026 · <a href="https://www.freddybremseth.com/">FreddyBremseth.com</a> er hovedprofilen.</div>
       <Footer />
     </main>
   );

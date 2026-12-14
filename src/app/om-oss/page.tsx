@@ -23,9 +23,9 @@ const team = [
     href:"/livet-i-innlandet/aspe", link:"Bli kjent med Aspe",
   },
   {
-    key:"freddy", initials:"FB", name:"Freddy Bremseth", role:"Eiendomsrådgivning, tomter og nybygg",
-    story:"Fra utleie i Quesada og hverdagen i Benidorm til olivengården Doña Anna i Biar kjenner Freddy flere sider av livet på Costa Blanca. På gården har han og Anna fått erfare hva det innebærer å ta vare på en stor eiendom.",
-    work:"Freddy spør hva du ønsker å bruke plassen til før han foreslår en tomt eller bolig. Han følger opp visninger, går gjennom budsjettet med deg og peker på hva som må avklares med kommune, arkitekt og advokat.",
+    key:"freddy", initials:"FB", name:"Freddy Bremseth", role:"Grunnlegger og eiendomsrådgiver",
+    story:"Freddy har startet selskapene, utviklet konseptet for Pinoso Eco Life og fått på plass avtalene med samarbeidspartnerne våre. Fra utleie i Quesada og hverdagen i Benidorm til olivengården Doña Anna i Biar kjenner Freddy flere sider av livet på Costa Blanca. På gården har han og Anna fått erfare hva det innebærer å ta vare på en stor eiendom.",
+    work:"Når du vurderer tomt eller nybygg, spør Freddy først hva du vil bruke plassen til. Han følger opp visninger, går gjennom budsjettet med deg og peker på hva som må avklares med kommune, arkitekt og advokat.",
     href:"/om-freddy", link:"Les Freddys historie",
   },
   {
