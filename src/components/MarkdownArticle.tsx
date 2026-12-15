@@ -1,7 +1,30 @@
 import React from "react";
 import styles from "./MarkdownArticle.module.css";
 
+const editorialMoves: Record<string, string> = {
+  "du-kjoper-rommet-rundt-huset": "/magasin/10000-m2-hva-gjor-du-med-plassen",
+  "privatliv-er-den-nye-luksusen": "/magasin/10000-m2-hva-gjor-du-med-plassen",
+  "fra-supermarked-til-egen-hage": "/selvforsynt-liv/dyrk-egen-mat",
+  "ferske-egg-frukttraer-mer-selvberget-liv": "/selvforsynt-liv",
+  "fra-blank-tomt-til-eget-landskap": "/selvforsynt-liv/planlegg-tomten",
+  "regenerativt-jordbruk": "/selvforsynt-liv/regenerativt-jordbruk",
+  "trygg-kjopsprosess": "/kjopsprosessen",
+  "costa-blanca-nord": "/kjopsprosessen/kjope-tomt-i-spania",
+  "10000-m2-i-praksis-for-du-bygger": "/kjopsprosessen/kjope-tomt-i-spania"
+};
+const areaSlugs = new Set(["pinoso","monovar","la-romana","hondon-dalene","hondon-de-las-nieves","aspe","novelda","monforte-del-cid","biar","villena","sax","jumilla","castalla","banyeres-de-mariola","busot"]);
+
 function safeHref(href: string) {
+  href = href.replace(/^https?:\/\/(?:www\.)?pinosoecolife\.com(?=\/)/i, "");
+  const match = href.match(/^\/(magasin|artikler|boligartikler|guider|livet-i-innlandet)\/([^/?#]+)\/?([?#].*)?$/);
+  if (match) {
+    const [, prefix, slug, suffix = ""] = match;
+    if (prefix === "livet-i-innlandet" && areaSlugs.has(slug)) return "/omrader/" + (slug === "hondon-dalene" ? "hondon-dalen" : slug) + suffix;
+    if (prefix !== "livet-i-innlandet") {
+      if (slug === "kjop-nybygg-i-spania") return null;
+      return (Object.hasOwn(editorialMoves, slug) ? editorialMoves[slug] : "/magasin/" + slug) + suffix;
+    }
+  }
   // Never turn untrusted article text into javascript: or protocol-relative links.
   if (href.startsWith("/") && !href.startsWith("//")) return href;
   if (/^https?:\/\/[^ \t\r\n]+$/i.test(href)) return href;
@@ -23,9 +46,9 @@ function inlineMarkdown(text: string) {
       const href = safeHref(match[3]);
       parts.push(
         href ? (
-          <a key={index} href={href}>{match[2]}</a>
+          <a key={index} href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "nofollow noopener noreferrer" } : {})}>{match[2]}</a>
         ) : (
-          <React.Fragment key={index}>{match[0]}</React.Fragment>
+          <React.Fragment key={index}>{match[2]}</React.Fragment>
         ),
       );
     }
@@ -104,7 +127,7 @@ export default function MarkdownArticle({
         blocks.push(
           <nav className={styles.actionLinks} aria-label="Les videre" key={blocks.length}>
             {actionLinks.map((link) => (
-              <a className={styles.actionLink} key={link.href} href={link.href}>{link.text} <span aria-hidden="true">↗</span></a>
+              <a className={styles.actionLink} key={link.href} href={link.href} {...(link.href.startsWith("http") ? { target: "_blank", rel: "nofollow noopener noreferrer" } : {})}>{link.text} <span aria-hidden="true">↗</span></a>
             ))}
           </nav>,
         );
