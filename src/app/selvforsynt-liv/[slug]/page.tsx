@@ -184,6 +184,12 @@ export default async function SelfSufficientGuide({ params }: Props) {
               <p>{section.text}</p>
             </section>
           ))}
+          {slug === "regenerativt-jordbruk" && (
+            <figure className={styles.plotFigure}>
+              <img src="/assets/regenerativt-jordbruk-rotasjon.svg" alt="Illustrasjon av et mobilt hønsehus og rotasjon mellom ulike soner på en eiendom" style={{ width: "100%", height: "auto" }} loading="lazy" decoding="async" />
+              <figcaption>Eksempel på rotasjon med mobilt hønsehus. Sonene må få tilstrekkelig hvile, og dyreholdet må tilpasses lokale regler og forhold.</figcaption>
+            </figure>
+          )}
           {slug === "dyrk-egen-mat" && <GrowingCalendar />}
           {slug === "dyrk-egen-mat" && (
             <aside className={styles.farmStory}>
@@ -202,7 +208,7 @@ export default async function SelfSufficientGuide({ params }: Props) {
                 forstå tomter og hverdagen i innlandet; Doña Anna handler om olivenlunden,
                 produksjonen og det som kommer fra trærne.
               </p>
-              <a href="https://www.donaanna.com/" target="_blank" rel="noopener noreferrer">
+              <a href="https://www.donaanna.com/" target="_blank" rel="nofollow noopener noreferrer">
                 Bli kjent med Doña Anna og olivenlunden i Biar <ArrowRight size={17} />
               </a>
             </aside>
@@ -227,7 +233,7 @@ export default async function SelfSufficientGuide({ params }: Props) {
           {topic.links.length > 0 && (
             <section>
               <h2>Offisielle kilder og videre lesning</h2>
-              <ul>{topic.links.map((link) => <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
+              <ul>{topic.links.map((link) => <li key={link.href}><a href={link.href} target="_blank" rel="nofollow noopener noreferrer">{link.label}</a></li>)}</ul>
             </section>
           )}
           <section aria-label="Neste steg fra denne guiden">
