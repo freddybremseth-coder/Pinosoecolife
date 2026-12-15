@@ -3,20 +3,20 @@ import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { fetchPublishedPosts } from "@/lib/website-content";
-import { selfSufficientTopics } from "@/lib/self-sufficient-content";
+import { editorialSilo } from "@/lib/editorial-silos";
 import styles from "../ecolife-editorial.module.css";
 
 // Refresh the magazine listing rather than serving an old static snapshot.
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Eco Life-magasin | Livet i innlandet",
+  title: "Magasin | PinosoEcoLife",
   description:
-    "Historier, ideer og praktiske guider om livet i innlandet: store tomter, ro, kjøkkenhage, privatliv, områder og trygg gjennomføring.",
+    "Historier, erfaringer og aktuelle saker om eiendom, mennesker og livet i det spanske innlandet.",
   alternates: { canonical: "/magasin" },
   openGraph: {
-    title: "Eco Life-magasin | Livet i innlandet",
-    description: "Guider og historier om bolig, tomt, hverdagsliv og tryggere valg i Alicante- og Murcia-innlandet.",
+    title: "Magasin | PinosoEcoLife",
+    description: "Historier, erfaringer og aktuelle saker fra Alicante- og Murcia-innlandet.",
     url: "https://www.pinosoecolife.com/magasin",
     siteName: "Pinoso Eco Life",
     locale: "nb_NO",
@@ -30,7 +30,7 @@ function formatDate(value?: string | null) {
 }
 
 export default async function MagazinePage() {
-  const articles = await fetchPublishedPosts("magasin");
+  const articles = (await fetchPublishedPosts("magasin")).filter(post => editorialSilo(post.slug) === "magasin");
   const [featured, ...rest] = articles;
   const collectionJsonLd = {
     "@context": "https://schema.org",
@@ -40,9 +40,16 @@ export default async function MagazinePage() {
         "@id": "https://www.pinosoecolife.com/magasin#collection",
         url: "https://www.pinosoecolife.com/magasin",
         name: "Eco Life-magasin",
-        description: "Guider og historier om bolig, tomt, hverdagsliv og tryggere valg i Alicante- og Murcia-innlandet.",
+        description: "Historier, erfaringer og aktuelle saker fra Alicante- og Murcia-innlandet.",
         isPartOf: { "@id": "https://www.pinosoecolife.com/#website" },
         publisher: { "@id": "https://www.pinosoecolife.com/#organization" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Forside", item: "https://www.pinosoecolife.com/" },
+          { "@type": "ListItem", position: 2, name: "Magasin", item: "https://www.pinosoecolife.com/magasin" },
+        ],
       },
       {
         "@type": "ItemList",
@@ -65,11 +72,11 @@ export default async function MagazinePage() {
       <section className={styles.magazineHero}>
         <div className={styles.magazineIntro}>
           <div>
-            <p className={styles.sectionEyebrow}><Link href="/livet-i-innlandet">← Livet i innlandet</Link></p>
-            <h1>Historier fra innlandet</h1>
+            <nav aria-label="Brødsmuler"><Link href="/">Forside</Link> <span aria-hidden="true">›</span> <span aria-current="page">Magasin</span></nav>
+            <h1>PinosoEcoLife Magasin</h1>
           </div>
           <p>
-            Ikke bare guider om å kjøpe bolig. Her utforsker vi hva du faktisk kan gjøre med plassen: roligere hverdager, kjøkkenhage, frukttrær, aktivitet, privatliv, landsbyliv – og hva som må sjekkes før drømmen blir et prosjekt.
+            Her deler vi historier, erfaringer og aktuelle saker om eiendom, mennesker og livet i det spanske innlandet.
           </p>
         </div>
       </section>
@@ -122,39 +129,21 @@ export default async function MagazinePage() {
         </section>
       )}
 
-      <section className={styles.relatedSection} aria-label="Praktiske guider om selvforsynt liv">
-        <div className={styles.sectionHeader}>
-          <p className={styles.sectionEyebrow}>Vil du gå fra idé til handling?</p>
-          <h2 className={styles.sectionTitle}>Praktiske guider til livet i innlandet</h2>
-          <p className={styles.sectionLead}>Magasinet gir inspirasjon. Disse guidene hjelper deg med å vurdere hva som faktisk er mulig på egen tomt.</p>
-        </div>
-        <div className={styles.editorialCards}>
-          {selfSufficientTopics.filter((guide) => ["planlegg-tomten", "dyrk-egen-mat", "vann"].includes(guide.slug)).map((guide) => (
-            <article className={styles.editorialCard} key={guide.slug}>
-              <span className={styles.cardEyebrow}>Eco Life-guide</span>
-              <h3>{guide.title}</h3>
-              <p>{guide.lead}</p>
-              <Link className={styles.editorialLink} href={`/selvforsynt-liv/${guide.slug}`}>Les guiden om {guide.title.toLowerCase()} <ArrowRight size={16} /></Link>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className={styles.actionBand}>
         <div>
           <p className={styles.heroEyebrow}>Fra inspirasjon til beslutning</p>
-          <h2>Bruk magasinet til å finne riktig område og neste steg.</h2>
-          <p>Les deg inn på hverdagen først. Deretter kan du sammenligne områder, aktuelle tomter og boliger med et tydeligere bilde av hva som faktisk passer.</p>
+          <h2>Vil du vite mer om livet i innlandet?</h2>
+          <p>Utforsk våre fagguider, områdeguider og aktuelle eiendommer.</p>
         </div>
         <div className={styles.actionLinks}>
           <Link href="/omrader">Sammenlign områdene <ArrowRight size={17} /></Link>
-          <Link href="/bolig-i-pinoso">Guide til bolig i Pinoso <ArrowRight size={17} /></Link>
-          <Link href="/tomt-i-pinoso">Guide til tomt i Pinoso <ArrowRight size={17} /></Link>
+          <Link href="/kjopsprosessen/kjope-hus-i-spania">Kjøpe hus i Spania <ArrowRight size={17} /></Link>
+          <Link href="/kjopsprosessen/kjope-tomt-i-spania">Kjøpe tomt i Spania <ArrowRight size={17} /></Link>
           <Link href="/#kontakt">Fortell oss hva du ser etter <ArrowRight size={17} /></Link>
         </div>
       </section>
 
-      <div className={styles.updatedNote}>Pinoso Eco Life-magasin · Guider og historier fra innlandet</div>
+      <div className={styles.updatedNote}>Pinoso Eco Life-magasin · Historier fra innlandet</div>
       <Footer />
     </main>
   );
