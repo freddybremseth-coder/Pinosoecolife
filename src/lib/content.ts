@@ -74,6 +74,8 @@ Du kan for eksempel lage:
 
 Poenget er ikke å fylle hver kvadratmeter. Det er friheten i å **ikke måtte fylle alt**.
 
+Tenk på uteområdet som flere rom: en plass for morgenkaffe mot øst, skygge midt på dagen, basseng og aktivitet nær huset og en roligere sitteplass lenger unna. Konsentrer gjerne den mest vedlikeholdskrevende delen nær boligen, og la resten være naturlig vegetasjon eller eksisterende trær der forholdene tillater det. Ta hensyn til vannbruk, brannforebygging og lokale regler.
+
 ## Privatliv blir en annen type luksus
 
 På mange kystprosjekter handler luksus om materialer, utsikt eller kort vei til stranden. I innlandet kan luksus bety noe annet: å åpne døren om morgenen uten å se rett inn i naboens terrasse.
@@ -81,6 +83,8 @@ På mange kystprosjekter handler luksus om materialer, utsikt eller kort vei til
 Du kan sitte ute med kaffe før resten av huset våkner. Du kan ha middag med venner uten å tenke på at lyd og lys treffer naboen noen meter unna. Du kan plante trær fordi du vil ha dem der – ikke fordi det er akkurat 30 centimeter igjen mellom bassengkanten og muren.
 
 For mange er denne følelsen vanskelig å forstå før de står på en stor tomt selv.
+
+Vurder utsikten begge veier når du besøker en eiendom. Undersøk innsyn fra naboer, høydeforskjeller, veier, støy og muligheten for fremtidig bebyggelse. Plasseringen av huset og terrassen er vanskeligere å endre etter byggestart enn materialer og innredning. En landlig beliggenhet er heller ingen garanti for stillhet; landbruk, hunder og trafikk kan påvirke hverdagen.
 
 ## Tomten kan utvikle seg sammen med livet ditt
 
