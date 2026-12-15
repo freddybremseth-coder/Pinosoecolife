@@ -76,8 +76,9 @@ export default async function SelfSufficientGuide({ params }: Props) {
       { "@type": "WebPage", "@id": `${articleUrl}#webpage`, url: articleUrl, name: topic.title, description: topic.lead, inLanguage: "nb-NO", isPartOf: { "@id": "https://www.pinosoecolife.com/#website" } },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Forside", item: "https://www.pinosoecolife.com/" },
-        { "@type": "ListItem", position: 2, name: "Selvforsynt liv", item: "https://www.pinosoecolife.com/selvforsynt-liv" },
-        { "@type": "ListItem", position: 3, name: topic.title, item: articleUrl },
+        { "@type": "ListItem", position: 2, name: "Livet i innlandet", item: "https://www.pinosoecolife.com/livet-i-innlandet" },
+        { "@type": "ListItem", position: 3, name: "Selvforsynt liv", item: "https://www.pinosoecolife.com/selvforsynt-liv" },
+        { "@type": "ListItem", position: 4, name: topic.title, item: articleUrl },
       ] },
       { "@type": "FAQPage", mainEntity: topic.faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })) },
     ],
@@ -90,7 +91,7 @@ export default async function SelfSufficientGuide({ params }: Props) {
       <article>
         <header className={styles.guideHero}>
           <div className={styles.container}>
-            <Link className={styles.backLink} href="/selvforsynt-liv">← Alle guider om selvforsynt liv</Link>
+            <nav className={styles.backLink} aria-label="Brødsmuler" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}><Link href="/">Forside</Link><span aria-hidden="true">›</span><Link href="/livet-i-innlandet">Livet i innlandet</Link><span aria-hidden="true">›</span><Link href="/selvforsynt-liv">Selvforsynt liv</Link><span aria-hidden="true">›</span><span aria-current="page">{topic.title}</span></nav>
             <p className={styles.eyebrow}>Praktisk Eco Life-guide</p>
             <h1>{topic.title}</h1>
             <p>{topic.lead}</p>
