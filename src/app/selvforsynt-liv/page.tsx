@@ -35,6 +35,7 @@ export default async function SelfSufficientLifePage() {
           <p className={styles.eyebrow}>Ni veier inn i Eco Life</p>
           <h2>Begynn med det som betyr mest for deg.</h2>
           <p>Du behøver ikke bli fullstendig selvforsynt. Kanskje er målet lavere energiforbruk, en kjøkkenhage eller bare mer plass til å leve.</p>
+          <p>Et mer selvberget liv kan begynne med noen frukttrær, urter til middagen eller ferske egg fra et lite, lovlig hønsehold. Du trenger ikke bruke hele eiendommen til produksjon. Tenk gjennom sesonger, daglig stell, feriefravær og lokale regler før du velger hva tomten skal brukes til. Våre guider om <Link href="/selvforsynt-liv/dyr-og-smabruk">dyr og småbruk</Link>, <Link href="/selvforsynt-liv/dyrk-egen-mat">dyrking av egen mat</Link> og <Link href="/selvforsynt-liv/aret-pa-fincaen">året på fincaen</Link> hjelper deg videre.</p>
         </div>
         <div className={styles.grid}>
           {selfSufficientTopics.map((topic, index) => (
