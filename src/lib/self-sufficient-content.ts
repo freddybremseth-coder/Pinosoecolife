@@ -294,6 +294,9 @@ export const selfSufficientTopics = [
         "label": "FAO – prinsippene for bevaringsjordbruk",
         "href": "https://www.fao.org/conservation-agriculture/overview/conservation-agriculture-principles/en/"
       },
+      {"label":"FAO – Soil biodiversity","href":"https://www.fao.org/soils-portal/soil-biodiversity/en/"},
+      {"label":"Ministerio de Agricultura, Pesca y Alimentación – dyrehelse og fjørfe","href":"https://www.mapa.gob.es/"},
+      {"label":"Generalitat Valenciana – regionale krav og registrering","href":"https://www.gva.es/"},
       {
         "label": "IAS-CSIC – beslutningsguide om plantedekke i olivenlunder",
         "href": "https://www.ias.csic.es/investigadores-del-ias-csic-coordinan-la-edicion-de-una-guia-de-apoyo-a-la-toma-de-decisiones-para-implantacion-de-cubiertas-vegetales-en-olivar/"
