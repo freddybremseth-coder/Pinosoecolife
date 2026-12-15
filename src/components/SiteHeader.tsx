@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import styles from "./SiteHeader.module.css";
+import { editorialSilo } from "@/lib/editorial-silos";
 
 const navLinks = [
   { href: "/livet-i-innlandet", label: "Livet i innlandet" },
@@ -12,13 +13,19 @@ const navLinks = [
   { href: "/eiendommer", label: "Boliger" },
   { href: "/tomter", label: "Tomter og nybygg" },
   { href: "/kjopsprosessen", label: "Guider" },
+  { href: "/magasin", label: "Magasin" },
   { href: "/om-oss", label: "Om oss" },
   { href: "/min-side", label: "Min side" },
 ];
 
 function isActivePath(pathname: string, href: string) {
+  if (pathname.startsWith("/magasin/")) {
+    const slug = pathname.split("/")[2];
+    if (href === "/magasin") return editorialSilo(slug) === "magasin";
+    if (href === "/livet-i-innlandet") return editorialSilo(slug) !== "magasin";
+  }
   if (href === "/livet-i-innlandet") return pathname === href || pathname.startsWith(href + "/") ||
-    (pathname !== "/selvforsynt-liv/planlegger" && ["/magasin", "/selvforsynt-liv", "/livet-pa-landet"].some(root=>pathname === root || pathname.startsWith(root + "/")));
+    (pathname !== "/selvforsynt-liv/planlegger" && ["/selvforsynt-liv", "/livet-pa-landet"].some(root=>pathname === root || pathname.startsWith(root + "/")));
   if (href === "/om-oss") return pathname === href || pathname === "/om-freddy";
   if (href === "/omrader") return pathname === href || pathname.startsWith(href + "/");
   return pathname === href || pathname.startsWith(`${href}/`);

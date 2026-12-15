@@ -4,6 +4,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
 import styles from "./self-sufficient.module.css";
+import { fetchPublishedPosts } from "@/lib/website-content";
+import { editorialSilo } from "@/lib/editorial-silos";
 
 export const metadata = {
   title: "Selvforsynt liv i Spania | Solenergi, dyrking og store tomter",
@@ -11,12 +13,17 @@ export const metadata = {
   alternates: { canonical: "/selvforsynt-liv" },
 };
 
-export default function SelfSufficientLifePage() {
+export default async function SelfSufficientLifePage() {
+  const articles = (await fetchPublishedPosts("magasin")).filter(post => editorialSilo(post.slug) === "selvforsynt-liv");
+  const breadcrumbs = [{ name: "Forside", href: "/" }, { name: "Livet i innlandet", href: "/livet-i-innlandet" }, { name: "Selvforsynt liv", href: "/selvforsynt-liv" }];
+  const breadcrumbSchema = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: breadcrumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: `https://www.pinosoecolife.com${crumb.href}` })) };
   return (
     <main>
       <SiteHeader />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <section className={styles.hero}>
         <div className={styles.container}>
+          <nav aria-label="Brødsmuler"><Link href="/">Forside</Link> <span aria-hidden="true">›</span> <Link href="/livet-i-innlandet">Livet i innlandet</Link> <span aria-hidden="true">›</span> <span aria-current="page">Selvforsynt liv</span></nav>
           <p className={styles.eyebrow}>Pinoso Eco Life · Kunnskap</p>
           <h1>Et mer selvstendig liv. På dine premisser.</h1>
           <p>Drømmer du om egen mat, solenergi og plass rundt huset? Her finner du praktisk kunnskap om mulighetene og begrensningene ved et mer selvforsynt liv i Alicante- og Murcia-innlandet.</p>
@@ -28,6 +35,7 @@ export default function SelfSufficientLifePage() {
           <p className={styles.eyebrow}>Ni veier inn i Eco Life</p>
           <h2>Begynn med det som betyr mest for deg.</h2>
           <p>Du behøver ikke bli fullstendig selvforsynt. Kanskje er målet lavere energiforbruk, en kjøkkenhage eller bare mer plass til å leve.</p>
+          <p>Et mer selvberget liv kan begynne med noen frukttrær, urter til middagen eller ferske egg fra et lite, lovlig hønsehold. Du trenger ikke bruke hele eiendommen til produksjon. Tenk gjennom sesonger, daglig stell, feriefravær og lokale regler før du velger hva tomten skal brukes til. Våre guider om <Link href="/selvforsynt-liv/dyr-og-smabruk">dyr og småbruk</Link>, <Link href="/selvforsynt-liv/dyrk-egen-mat">dyrking av egen mat</Link> og <Link href="/selvforsynt-liv/aret-pa-fincaen">året på fincaen</Link> hjelper deg videre.</p>
         </div>
         <div className={styles.grid}>
           {selfSufficientTopics.map((topic, index) => (
@@ -40,33 +48,23 @@ export default function SelfSufficientLifePage() {
           ))}
         </div>
       </section>
-      <section className={styles.container} aria-labelledby="eco-stories-title">
-        <div className={styles.sectionHead}>
-          <p className={styles.eyebrow}>Fra Magasin til praktisk kunnskap</p>
-          <h2 id="eco-stories-title">Historier som gir guidene liv.</h2>
-          <p>Les om erfaringene og mulighetene, og gå deretter videre til guiden som hjelper deg å vurdere ditt eget prosjekt.</p>
-        </div>
-        <div className={styles.grid}>
-          <Link className={styles.card} href="/magasin/10000-m2-hva-gjor-du-med-plassen">
-            <span className={styles.number}>MAGASIN · TOMT</span>
-            <h3>Hva gjør du med 10 000 m²?</h3>
-            <p>Fra plass og privatliv til en konkret plan for tomten.</p>
-            <span className={styles.cardLink}>Les artikkelen <ArrowRight size={17} /></span>
-          </Link>
-          <Link className={styles.card} href="/magasin/fra-supermarked-til-egen-hage">
-            <span className={styles.number}>MAGASIN · MAT</span>
-            <h3>Fra supermarked til egen hage</h3>
-            <p>Et realistisk første steg mot å dyrke mer av maten selv.</p>
-            <span className={styles.cardLink}>Les artikkelen <ArrowRight size={17} /></span>
-          </Link>
-          <Link className={styles.card} href="/magasin/fra-blank-tomt-til-eget-landskap">
-            <span className={styles.number}>MAGASIN · LANDSKAP</span>
-            <h3>Fra blank tomt til eget landskap</h3>
-            <p>Hvordan en eiendom kan utvikles over flere sesonger.</p>
-            <span className={styles.cardLink}>Les artikkelen <ArrowRight size={17} /></span>
-          </Link>
-        </div>
-      </section>
+      {articles.length > 0 && (
+        <section className={styles.container} aria-labelledby="eco-stories-title">
+          <div className={styles.sectionHead}>
+            <h2 id="eco-stories-title">Flere artikler om selvforsynt liv</h2>
+          </div>
+          <div className={styles.grid}>
+            {articles.map(article => (
+              <Link className={styles.card} href={`/magasin/${article.slug}`} key={article.slug}>
+                <img src={article.image_url || "/assets/hero-pinoso-dream.jpg"} alt="" loading="lazy" decoding="async" style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 8 }} />
+                <h3>{article.title}</h3>
+                <p>{article.summary}</p>
+                <span className={styles.cardLink}>Les artikkelen <ArrowRight size={17} /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <section className={`${styles.container} ${styles.band}`}>
         <div>
           <p className={styles.eyebrow}>Planlegg ditt Eco Life</p>
@@ -87,7 +85,7 @@ export default function SelfSufficientLifePage() {
           <p>Freddy Bremseth vurderer en praktisk håndbok om tomtevalg, vann, solenergi og dyrking i middelhavsklima. Se bokideen og foreslått pris i en kort engelsk undersøkelse. Ingen bestilling eller betaling.</p>
         </div>
         <div className={styles.actions}>
-          <a href="https://books.freddybremseth.com/market-test?source=pinosoecolife" target="_blank" rel="noopener noreferrer">Delta i leserundersøkelsen <ArrowRight size={17} /></a>
+          <a href="https://books.freddybremseth.com/market-test?source=pinosoecolife" target="_blank" rel="nofollow noopener noreferrer">Delta i leserundersøkelsen <ArrowRight size={17} /></a>
         </div>
       </section>
       <Footer />

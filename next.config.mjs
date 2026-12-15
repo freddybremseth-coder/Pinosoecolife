@@ -20,7 +20,52 @@ const nextConfig = {
       ["/omrader/aspe-monforte", "/omrader"],
       ["/omrader/hondon-dalene", "/omrader/hondon-dalen"],
     ];
+    const editorialMoves = [
+  [
+    "du-kjoper-rommet-rundt-huset",
+    "/magasin/10000-m2-hva-gjor-du-med-plassen"
+  ],
+  [
+    "privatliv-er-den-nye-luksusen",
+    "/magasin/10000-m2-hva-gjor-du-med-plassen"
+  ],
+  [
+    "fra-supermarked-til-egen-hage",
+    "/selvforsynt-liv/dyrk-egen-mat"
+  ],
+  [
+    "ferske-egg-frukttraer-mer-selvberget-liv",
+    "/selvforsynt-liv"
+  ],
+  [
+    "fra-blank-tomt-til-eget-landskap",
+    "/selvforsynt-liv/planlegg-tomten"
+  ],
+  [
+    "regenerativt-jordbruk",
+    "/selvforsynt-liv/regenerativt-jordbruk"
+  ],
+  [
+    "trygg-kjopsprosess",
+    "/kjopsprosessen"
+  ],
+  [
+    "costa-blanca-nord",
+    "/kjopsprosessen/kjope-tomt-i-spania"
+  ],
+  [
+    "10000-m2-i-praksis-for-du-bygger",
+    "/kjopsprosessen/kjope-tomt-i-spania"
+  ]
+];
     return [
+      ...editorialMoves.flatMap(([slug, destination]) => ["magasin", "artikler", "boligartikler", "guider"].flatMap(prefix => {
+        const source = `/${prefix}/${slug}`;
+        return [
+          { source, has: [{ type: "host", value: "pinosoecolife\\.com" }], destination: "https://www.pinosoecolife.com" + destination, permanent: true },
+          { source, destination, permanent: true },
+        ];
+      })),
       ...areaMoves.flatMap(([source, destination]) => [
         { source, has: [{ type: "host", value: "pinosoecolife\\.com" }], destination: "https://www.pinosoecolife.com" + destination, permanent: true },
         { source, destination, permanent: true },

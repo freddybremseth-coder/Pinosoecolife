@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AnalyticsPageEvent } from "@/components/AnalyticsPageEvent";
-import { ArrowLeft, ArrowRight, Calendar } from "lucide-react";
+import { ArrowRight, Calendar } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -12,6 +12,7 @@ import { getArticleAreaSlugs, getArticleGuideSlugs, getRelatedArticleSlugs } fro
 import { selfSufficientTopics } from "@/lib/self-sufficient-content";
 import { getEcoLifeArea, areaGuidePath } from "@/lib/ecolife-areas";
 import { fetchPublishedPost, fetchPublishedPosts } from "@/lib/website-content";
+import { editorialParents } from "@/lib/editorial-silos";
 import styles from "../../ecolife-editorial.module.css";
 
 function formatDate(value?: string | null) {
@@ -102,6 +103,8 @@ export default async function MagazineArticlePage({ params }: { params: Promise<
     /^(author|forfatter):freddy-bremseth$/i.test(tag.trim()),
   );
   const articleUrl = `${BASE}/magasin/${post.slug}`;
+  const parents = editorialParents(post.slug);
+  const breadcrumbs = [{ name: "Forside", href: "/" }, ...parents, { name: post.title, href: `/magasin/${post.slug}` }];
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -138,11 +141,7 @@ export default async function MagazineArticlePage({ params }: { params: Promise<
       },
       {
         "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Forside", item: BASE },
-          { "@type": "ListItem", position: 2, name: "Magasin", item: `${BASE}/magasin` },
-          { "@type": "ListItem", position: 3, name: post.title, item: articleUrl },
-        ],
+        itemListElement: breadcrumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: `${BASE}${crumb.href}` })),
       },
     ],
   };
@@ -159,7 +158,7 @@ export default async function MagazineArticlePage({ params }: { params: Promise<
       <section className={styles.articleHero}>
         <img className={styles.heroMedia} src={heroImage} alt={`${post.title} – Pinoso Eco Life`} />
         <div className={styles.articleHeroContent}>
-          <p className={styles.heroEyebrow}>Livet i innlandet · Eco Life-magasin</p>
+          <p className={styles.heroEyebrow}>{parents.map(parent => parent.name).join(" · ")}</p>
           <h1 className={styles.articleTitle}>{post.title}</h1>
           <p>{post.summary || "Innsikt og praktisk beslutningsstøtte for deg som vurderer livet i innlandet i Spania."}</p>
         </div>
@@ -167,7 +166,9 @@ export default async function MagazineArticlePage({ params }: { params: Promise<
 
       <article className={styles.articleShell}>
         <div className={styles.articleMeta}>
-          <Link href="/magasin"><ArrowLeft size={16} /> Tilbake til magasinet</Link>
+          <nav aria-label="Brødsmuler" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+            {breadcrumbs.map((crumb, index) => <span key={crumb.href}>{index > 0 && <span aria-hidden="true"> › </span>}{index === breadcrumbs.length - 1 ? <span aria-current="page">{crumb.name}</span> : <Link href={crumb.href}>{crumb.name}</Link>}</span>)}
+          </nav>
           {publishedTime && <span><Calendar size={16} /> {formatDate(publishedTime)}</span>}
           {explicitlyFreddyAuthored
             ? <Link href="/om-freddy">Av Freddy Bremseth</Link>

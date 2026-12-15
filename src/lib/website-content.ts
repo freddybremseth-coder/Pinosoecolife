@@ -6,6 +6,18 @@ import { ecoLifePhase2bArticles } from "@/lib/ecolife-phase2b";
 import { inlandEditorialImage } from "@/lib/inland-image-policy";
 
 const fallbackArticles = [...articles, ...ecoLifePhase2Articles, ...ecoLifePhase2bArticles];
+const retiredMagazineSlugs = new Set([
+  "du-kjoper-rommet-rundt-huset",
+  "privatliv-er-den-nye-luksusen",
+  "fra-supermarked-til-egen-hage",
+  "ferske-egg-frukttraer-mer-selvberget-liv",
+  "fra-blank-tomt-til-eget-landskap",
+  "regenerativt-jordbruk",
+  "trygg-kjopsprosess",
+  "costa-blanca-nord",
+  "10000-m2-i-praksis-for-du-bygger",
+  "kjop-nybygg-i-spania"
+]);
 const PINOSO_BRAND_ID = "pinosoecolife";
 const FEATURED_INLAND_IMAGE = "/assets/hero-pinoso-dream.jpg";
 
@@ -107,7 +119,7 @@ function mergeMagazinePosts(rows: PublicWebsitePost[]) {
     }
   }
 
-  return Array.from(bySlug.values()).map((post) => ({
+  return Array.from(bySlug.values()).filter(post => !retiredMagazineSlugs.has(post.slug)).map((post) => ({
     ...post,
     image_url: editorialImageForPost(post.slug, post.image_url),
   })).sort((a, b) => {
@@ -149,6 +161,7 @@ export async function fetchPublishedPosts(destinationId: string): Promise<Public
 }
 
 export async function fetchPublishedPost(destinationId: string, slug: string): Promise<PublicWebsitePost | null> {
+  if (MAGAZINE_DESTINATIONS.includes(destinationId) && retiredMagazineSlugs.has(slug)) return null;
   const supabase = getSupabase();
   if (!supabase) {
     const fallback = fallbackArticles.find((article) => article.slug === slug);

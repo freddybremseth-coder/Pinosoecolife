@@ -76,8 +76,9 @@ export default async function SelfSufficientGuide({ params }: Props) {
       { "@type": "WebPage", "@id": `${articleUrl}#webpage`, url: articleUrl, name: topic.title, description: topic.lead, inLanguage: "nb-NO", isPartOf: { "@id": "https://www.pinosoecolife.com/#website" } },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Forside", item: "https://www.pinosoecolife.com/" },
-        { "@type": "ListItem", position: 2, name: "Selvforsynt liv", item: "https://www.pinosoecolife.com/selvforsynt-liv" },
-        { "@type": "ListItem", position: 3, name: topic.title, item: articleUrl },
+        { "@type": "ListItem", position: 2, name: "Livet i innlandet", item: "https://www.pinosoecolife.com/livet-i-innlandet" },
+        { "@type": "ListItem", position: 3, name: "Selvforsynt liv", item: "https://www.pinosoecolife.com/selvforsynt-liv" },
+        { "@type": "ListItem", position: 4, name: topic.title, item: articleUrl },
       ] },
       { "@type": "FAQPage", mainEntity: topic.faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })) },
     ],
@@ -90,7 +91,7 @@ export default async function SelfSufficientGuide({ params }: Props) {
       <article>
         <header className={styles.guideHero}>
           <div className={styles.container}>
-            <Link className={styles.backLink} href="/selvforsynt-liv">← Alle guider om selvforsynt liv</Link>
+            <nav className={styles.backLink} aria-label="Brødsmuler" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}><Link href="/">Forside</Link><span aria-hidden="true">›</span><Link href="/livet-i-innlandet">Livet i innlandet</Link><span aria-hidden="true">›</span><Link href="/selvforsynt-liv">Selvforsynt liv</Link><span aria-hidden="true">›</span><span aria-current="page">{topic.title}</span></nav>
             <p className={styles.eyebrow}>Praktisk Eco Life-guide</p>
             <h1>{topic.title}</h1>
             <p>{topic.lead}</p>
@@ -183,6 +184,12 @@ export default async function SelfSufficientGuide({ params }: Props) {
               <p>{section.text}</p>
             </section>
           ))}
+          {slug === "regenerativt-jordbruk" && (
+            <figure className={styles.plotFigure}>
+              <img src="/assets/regenerativt-jordbruk-rotasjon.svg" alt="Illustrasjon av et mobilt hønsehus og rotasjon mellom ulike soner på en eiendom" style={{ width: "100%", height: "auto" }} loading="lazy" decoding="async" />
+              <figcaption>Eksempel på rotasjon med mobilt hønsehus. Sonene må få tilstrekkelig hvile, og dyreholdet må tilpasses lokale regler og forhold.</figcaption>
+            </figure>
+          )}
           {slug === "dyrk-egen-mat" && <GrowingCalendar />}
           {slug === "dyrk-egen-mat" && (
             <aside className={styles.farmStory}>
@@ -201,7 +208,7 @@ export default async function SelfSufficientGuide({ params }: Props) {
                 forstå tomter og hverdagen i innlandet; Doña Anna handler om olivenlunden,
                 produksjonen og det som kommer fra trærne.
               </p>
-              <a href="https://www.donaanna.com/" target="_blank" rel="noopener noreferrer">
+              <a href="https://www.donaanna.com/" target="_blank" rel="nofollow noopener noreferrer">
                 Bli kjent med Doña Anna og olivenlunden i Biar <ArrowRight size={17} />
               </a>
             </aside>
@@ -226,7 +233,7 @@ export default async function SelfSufficientGuide({ params }: Props) {
           {topic.links.length > 0 && (
             <section>
               <h2>Offisielle kilder og videre lesning</h2>
-              <ul>{topic.links.map((link) => <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
+              <ul>{topic.links.map((link) => <li key={link.href}><a href={link.href} target="_blank" rel="nofollow noopener noreferrer">{link.label}</a></li>)}</ul>
             </section>
           )}
           <section aria-label="Neste steg fra denne guiden">

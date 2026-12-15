@@ -55,6 +55,7 @@ return <main><SiteHeader/><script type="application/ld+json" dangerouslySetInner
 <h3>Adkomst og terreng</h3>
 <p>Se på adkomstveiens kvalitet og avklar at eiendommen har nødvendig veirett. Vurder også om anleggsmaskiner og leveranser kan komme frem under byggingen.</p>
 <p>Terrenget påvirker hvor huset kan plasseres, behovet for grunnarbeid og hvordan uteområdene kan utformes. Solforhold, vindretning og utsikt bør vurderes samtidig.</p>
+<p>Undersøk grunnforholdene og om den ønskede boligmodellen passer på tomten før du binder deg til en modell. Plassering, høyde, terreng og tekniske løsninger kan påvirke hva som er mulig å gjennomføre.</p>
 <h3>Eiendomsgrenser og dokumentasjon</h3>
 <p>Det spanske eiendomskadasteret, Catastro, er nyttig for å identifisere tomten og se registrerte arealopplysninger. Det bekrefter imidlertid ikke alene eierskap, nøyaktige juridiske grenser eller byggbarhet.</p>
 <p>En uavhengig juridisk rådgiver bør kontrollere eiendomsregisteret, eierskap, heftelser og eventuelle rettigheter eller begrensninger. Ved avvik mellom register, kart og faktiske forhold kan faglig oppmåling og ytterligere undersøkelser være nødvendig.</p>
