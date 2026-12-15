@@ -17,6 +17,12 @@ export const metadata = {
 
 import hub from "./inland.module.css";
 
+const originalCardCopy: Record<string, string> = {
+  "et-annet-tempo-vanlig-tirsdag-innlandet": "Den største forskjellen merkes kanskje ikke i ferien, men på en helt vanlig hverdag: mindre hastverk, mer ute og mer tid i nærmiljøet.",
+  "sykkel-fra-ytterdoren-innlandet": "I innlandet trenger ikke en sykkeltur starte med bilstativ og planlegging. Småveier, vinmarker og åpent landskap kan begynne rett utenfor porten.",
+  "naboen-mer-enn-personen-bak-veggen": "Mindre steder kan gi en annen form for tilhørighet: de samme ansiktene, de samme butikkene og relasjoner som bygges litt etter litt."
+};
+
 export default async function InlandLifePage() {
   const articles = (await fetchPublishedPosts("magasin")).filter(post => editorialSilo(post.slug) === "livet-i-innlandet");
   const pageUrl = "https://www.pinosoecolife.com/livet-i-innlandet";
@@ -80,12 +86,12 @@ export default async function InlandLifePage() {
         <div className={styles.imageCardGrid}>
           {articles.map(article => (
             <article className={styles.imageCard} key={article.slug}>
-              <Link href={`/magasin/${article.slug}`} className={styles.editorialLink}>
+              <Link href={`/magasin/${article.slug}`} style={{ display: "block", width: "100%", textAlign: "left", color: "inherit", textDecoration: "none" }}>
                 <img className={styles.imageCardPhoto} src={article.image_url || "/assets/hero-pinoso-dream.jpg"} alt="" loading="lazy" decoding="async" />
                 <div className={styles.imageCardBody}>
                   <h3>{article.title}</h3>
-                  <p>{article.summary}</p>
-                  <span>Les artikkelen <ArrowRight size={16} /></span>
+                  <p>{originalCardCopy[article.slug] || article.summary}</p>
+                  <span className={styles.editorialLink}>Les artikkelen <ArrowRight size={16} /></span>
                 </div>
               </Link>
             </article>
